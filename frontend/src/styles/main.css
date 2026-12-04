@@ -4,3 +4,12 @@ body {
     min-height: 100vh;
     padding-top: 36px;
 }
+
+/* Page buttons in the app's orange */
+.pager .pagination {
+    --bs-pagination-color: #e37c49;
+    --bs-pagination-hover-color: #e37c49;
+    --bs-pagination-active-bg: #e37c49;
+    --bs-pagination-active-border-color: #e37c49;
+    --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.4);
+}
