@@ -1,31 +1,47 @@
 .menu {
     background-image: linear-gradient(to right, #e37c49, #e69c64);
-    height: 36px;
-    width: 100%;
-    display: flex;
-    gap:5px;
-    position: fixed;
-    padding-left:5px;
-    padding-right:5px;
-    justify-content: right;
-    top:0;
+    min-height: 36px;
+    padding-top: 0;
+    padding-bottom: 0;
 }
-.menu button {
-    height:32px;
-    aspect-ratio: 1;
-    padding : 0;
-    align-self: center;
-    justify-self: center;
-    background-color: transparent;
-    border: none;
+.menu .navbar-toggler {
+    padding: 0 4px;
+    line-height: 1;
 }
-.menu button:hover i {
+.menu .navbar-toggler i {
+    color: #ffffff;
+    font-size: 28px;
+}
+.menu .navbar-toggler:hover i {
     color: #d6d6d6;
 }
-.menu button i {
-    padding : 0;
-    line-height:1;
+.menu .navbar-brand {
     color: #ffffff;
-    font-size: 24px;
-    opacity: 1;
+    font-weight: bold;
+    font-size: 1.1rem;
+    padding: 0;
+}
+
+.side-menu {
+    --bs-offcanvas-width: 260px;
+    background-color: #333333;
+    color: #ffffff;
+}
+.side-menu .offcanvas-header {
+    background-image: linear-gradient(to right, #e37c49, #e69c64);
+}
+.side-menu .nav-link {
+    color: #ffffff;
+    font-size: 1.1rem;
+    padding: 12px 8px;
+    border-radius: 8px;
+    background: transparent;
+    border: none;
+}
+.side-menu .nav-link:hover {
+    background-color: rgb(255 255 255 / 0.1);
+    color: #e69c64;
+}
+.side-menu .nav-link i {
+    font-size: 1.4rem;
 }

@@ -19,11 +19,9 @@ const Home = () => {
         }
     ]
     return (
-        <div className="background">
-            <div className={"row"}>
-                <RecipeList recipes={recipes} />
-            </div>
-        </div>
+        <main className="container-fluid py-3">
+            <RecipeList recipes={recipes} />
+        </main>
     )
 }
 export default Home;
