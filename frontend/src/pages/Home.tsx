@@ -19,11 +19,10 @@ const Home = () => {
         }
     ]
     return (
-        <div className="background">
-            <div className={"row"}>
-                <RecipeList recipes={recipes} />
-            </div>
-        </div>
+        // Full-width Bootstrap container with vertical padding
+        <main className="container-fluid py-3">
+            <RecipeList recipes={recipes} />
+        </main>
     )
 }
 export default Home;

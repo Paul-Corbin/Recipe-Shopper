@@ -1,44 +1,68 @@
 import {useState} from "react";
 import {Signin} from "./Signin.tsx";
 
-const Menu = () => {
-    const [showSignin, setShowSignin] = useState(true);
+type MenuItemProps = {
+    icon: string;
+    label: string;
+    onClick: () => void;
+};
 
-    function MenuButton(props: any) {
-        return (<button {...props} on={props.onClick}><i className={props.icon}/></button>)
-    }
-    function Account() {
-        function onClick(){
-            console.log("Account clicked")
-        }
-        return (<MenuButton onClick={onClick} icon="bi bi-person-fill"/>);
-    }
-    function Favorites() {
-        function onClick(){
-            console.log("Favorites clicked")
-        }
-        return (<MenuButton onClick={onClick} icon="bi bi-star-fill"/>);
-    }
-    function Lists() {
-        function onClick(){
-            console.log("Lists clicked")
-        }
-        return (<MenuButton onClick={onClick} icon="bi bi-list-task"/>);
-    }
-    function Login() {
-        function onClick(){
-            setShowSignin(!showSignin);
-        }
-        return (<MenuButton onClick={onClick} icon="bi bi-door-open-fill"/>);
-    }
+// Side menu entry; data-bs-dismiss closes the menu on click
+function MenuItem({icon, label, onClick}: MenuItemProps) {
+    return (
+        <li className="nav-item">
+            <button
+                type="button"
+                className="nav-link w-100 text-start d-flex align-items-center gap-3"
+                data-bs-dismiss="offcanvas"
+                onClick={onClick}
+            >
+                <i className={icon}/>
+                <span>{label}</span>
+            </button>
+        </li>
+    );
+}
+
+const Menu = () => {
+    // Sign-in panel starts hidden; toggled from the side menu
+    const [showSignin, setShowSignin] = useState(false);
+
     return (
         <>
-            <div className="menu">
-                <Account/>
-                <Favorites/>
-                <Lists/>
-                <Login/>
+            {/* Top bar: hamburger button opens the side menu */}
+            <nav className="navbar menu fixed-top px-2">
+                <button
+                    className="navbar-toggler border-0 shadow-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#sideMenu"
+                    aria-controls="sideMenu"
+                    aria-label="Open menu"
+                >
+                    <i className="bi bi-list"/>
+                </button>
+                <span className="navbar-brand me-auto ms-2">Recipe Shopper</span>
+            </nav>
+
+            {/* Side menu: slides in from the left */}
+            <div className="offcanvas offcanvas-start side-menu" tabIndex={-1} id="sideMenu" aria-labelledby="sideMenuLabel">
+                {/* Header with title and close button */}
+                <div className="offcanvas-header">
+                    <h5 className="offcanvas-title" id="sideMenuLabel">Menu</h5>
+                    <button type="button" className="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"/>
+                </div>
+                {/* Menu links */}
+                <div className="offcanvas-body">
+                    <ul className="navbar-nav">
+                        <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => console.log("Account clicked")}/>
+                        <MenuItem icon="bi bi-star-fill" label="Favorites" onClick={() => console.log("Favorites clicked")}/>
+                        <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => console.log("Lists clicked")}/>
+                        <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setShowSignin(!showSignin)}/>
+                    </ul>
+                </div>
             </div>
+
             {showSignin && <Signin/>}
         </>
     )
