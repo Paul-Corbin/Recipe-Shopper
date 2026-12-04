@@ -19,6 +19,7 @@ const Home = () => {
         }
     ]
     return (
+        // Full-width Bootstrap container with vertical padding
         <main className="container-fluid py-3">
             <RecipeList recipes={recipes} />
         </main>

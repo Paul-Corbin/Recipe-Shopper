@@ -1,5 +1,6 @@
+/* Page background; padding clears the fixed top bar */
 body {
     background: linear-gradient(to left, #333333, #3a3a3a) fixed;
     min-height: 100vh;
-    padding-top: 36px; /* height of the fixed top bar */
+    padding-top: 36px;
 }

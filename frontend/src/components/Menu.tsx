@@ -7,7 +7,7 @@ type MenuItemProps = {
     onClick: () => void;
 };
 
-// A single entry in the side menu. data-bs-dismiss closes the offcanvas after a click.
+// Side menu entry; data-bs-dismiss closes the menu on click
 function MenuItem({icon, label, onClick}: MenuItemProps) {
     return (
         <li className="nav-item">
@@ -29,6 +29,7 @@ const Menu = () => {
 
     return (
         <>
+            {/* Top bar: hamburger button opens the side menu */}
             <nav className="navbar menu fixed-top px-2">
                 <button
                     className="navbar-toggler border-0 shadow-none"
@@ -43,11 +44,14 @@ const Menu = () => {
                 <span className="navbar-brand me-auto ms-2">Recipe Shopper</span>
             </nav>
 
+            {/* Side menu: slides in from the left */}
             <div className="offcanvas offcanvas-start side-menu" tabIndex={-1} id="sideMenu" aria-labelledby="sideMenuLabel">
+                {/* Header with title and close button */}
                 <div className="offcanvas-header">
                     <h5 className="offcanvas-title" id="sideMenuLabel">Menu</h5>
                     <button type="button" className="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
+                {/* Menu links */}
                 <div className="offcanvas-body">
                     <ul className="navbar-nav">
                         <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => console.log("Account clicked")}/>

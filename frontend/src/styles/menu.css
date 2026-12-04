@@ -1,9 +1,12 @@
+/* Top bar */
 .menu {
     background-image: linear-gradient(to right, #e37c49, #e69c64);
     min-height: 36px;
     padding-top: 0;
     padding-bottom: 0;
 }
+
+/* Hamburger button */
 .menu .navbar-toggler {
     padding: 0 4px;
     line-height: 1;
@@ -15,6 +18,8 @@
 .menu .navbar-toggler:hover i {
     color: #d6d6d6;
 }
+
+/* App title */
 .menu .navbar-brand {
     color: #ffffff;
     font-weight: bold;
@@ -22,6 +27,7 @@
     padding: 0;
 }
 
+/* Side menu panel */
 .side-menu {
     --bs-offcanvas-width: 260px;
     background-color: #333333;
@@ -30,6 +36,8 @@
 .side-menu .offcanvas-header {
     background-image: linear-gradient(to right, #e37c49, #e69c64);
 }
+
+/* Side menu links */
 .side-menu .nav-link {
     color: #ffffff;
     font-size: 1.1rem;

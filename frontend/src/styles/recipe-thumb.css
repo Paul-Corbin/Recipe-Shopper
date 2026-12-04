@@ -1,3 +1,4 @@
+/* Card frame; lifts slightly on hover */
 .recipe-thumb {
     background-color: #cda592;
     border: 5px solid rgb(255 255 255 / 0.14);
@@ -11,6 +12,7 @@
     transform: translateY(-2px);
 }
 
+/* Recipe image */
 .recipe-thumb img {
     height: 120px;
     object-fit: cover;
@@ -18,7 +20,7 @@
     border-radius: 0;
 }
 
-/* Description overlay appears over the image on hover */
+/* Description overlay, shown on hover or keyboard focus */
 .recipe-thumb .overlay {
     position: absolute;
     inset: 0;
@@ -31,6 +33,7 @@
     visibility: visible;
 }
 
+/* Recipe name; long names end in "..." */
 .recipe-thumb .name {
     font-weight: bold;
     color: #ffffff;
@@ -40,7 +43,7 @@
     white-space: nowrap;
 }
 
-/* Footer spans the full width along the bottom of the card */
+/* Footer pinned to the bottom; keeps line breaks */
 .recipe-thumb .footer {
     margin-top: auto;
     background-color: rgb(0 0 0 / 0.15);
