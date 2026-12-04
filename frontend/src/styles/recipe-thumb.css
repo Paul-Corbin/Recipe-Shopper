@@ -33,14 +33,16 @@
     visibility: visible;
 }
 
-/* Recipe name; long names end in "..." */
+/* Recipe name; wraps to 2 lines, then ends in "..." */
 .recipe-thumb .name {
     font-weight: bold;
+    font-size: 1.05rem;
     color: #ffffff;
     text-shadow: #333333 1px 1px 2px;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
 }
 
 /* Footer pinned to the bottom; keeps line breaks */
@@ -50,4 +52,15 @@
     color: #ffffff;
     white-space: pre-line;
     border-top: none;
+}
+
+/* Placeholder shown when a recipe has no image */
+.recipe-thumb .no-image {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(0 0 0 / 0.1);
+    color: rgb(255 255 255 / 0.7);
+    font-size: 48px;
 }

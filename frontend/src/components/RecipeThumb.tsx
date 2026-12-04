@@ -7,7 +7,10 @@ const RecipeThumb = ({name, img, description, footer}: Recipe) => {
         <button type="button" className="card recipe-thumb h-100 w-100 p-0 text-start">
             {/* Image with description overlay shown on hover */}
             <div className="position-relative w-100">
-                <img src={img} alt={name} className="card-img-top"/>
+                {/* Photo, or an icon placeholder when there's no image */}
+                {img
+                    ? <img src={img} alt={name} className="card-img-top"/>
+                    : <div className="card-img-top no-image"><i className="bi bi-egg-fried"/></div>}
                 <div className="overlay p-2">
                     <p className="description mb-0">{description}</p>
                 </div>
