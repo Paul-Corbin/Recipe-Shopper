@@ -25,7 +25,8 @@ function MenuItem({icon, label, onClick}: MenuItemProps) {
 }
 
 const Menu = () => {
-    const [showSignin, setShowSignin] = useState(true);
+    // Sign-in panel starts hidden; toggled from the side menu
+    const [showSignin, setShowSignin] = useState(false);
 
     return (
         <>
