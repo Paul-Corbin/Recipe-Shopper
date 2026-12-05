@@ -48,6 +48,14 @@ export const Signin = () => {
                 {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
 
                 <button type="submit" className="btn signin-button w-100">Sign in</button>
+
+                {/* Sign up link, bottom right */}
+                <p className="text-end small mt-2 mb-0">
+                    New user?{" "}
+                    <button type="button" className="btn btn-link p-0 align-baseline signup-link" onClick={() => console.log("Sign up clicked")}>
+                        Sign Up
+                    </button>
+                </p>
             </form>
         </div>
     )

@@ -20,8 +20,9 @@
     border-radius: 16px;
 }
 
-/* Small "Forgot ...?" links under each field */
-.signin .forgot {
+/* Small "Forgot ...?" and "Sign Up" links */
+.signin .forgot,
+.signin .signup-link {
     font-size: 0.85rem;
     color: #e37c49;
 }
@@ -35,4 +36,8 @@
 .signin .signin-button:hover {
     color: #ffffff;
     opacity: 0.9;
+}
+.signin .signup-link {
+    font-size: inherit;
+    font-weight: bold;
 }
