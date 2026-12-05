@@ -4,5 +4,7 @@ import type {Recipe} from './Recipe.ts'
 export interface RecipeCollection {
     id: string;
     name: string;
+    // True for the user's favorites list, which always shows first
+    isFavorites?: boolean;
     recipes: Recipe[];
 }

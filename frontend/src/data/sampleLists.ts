@@ -26,6 +26,7 @@ export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
     return {
         id: String(i + 1),
         name,
+        isFavorites: name === "Paul's Favorites",
         recipes: shuffled.slice(0, size),
     };
 });
