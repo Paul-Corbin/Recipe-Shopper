@@ -128,9 +128,9 @@ const NewRecipe = () => {
                 <textarea className="form-control mb-4" rows={2} placeholder="Short description"
                           aria-label="Description" value={description} onChange={e => setDescription(e.target.value)}/>
 
-                {/* Image on the left, times and servings on the right (stacked on small screens) */}
-                <div className="d-flex flex-wrap gap-4 mb-4">
-                    <div>
+                {/* Image, with the times and servings below it */}
+                <div className="mb-4">
+                    <div className="mb-4">
                         <h5 className="section-title">Image</h5>
                         {/* Click or drag an image onto the box */}
                         <div className={`image-drop${dragging ? " dragging" : ""}`} role="button" tabIndex={0}
@@ -149,15 +149,16 @@ const NewRecipe = () => {
                         </div>
                         <input ref={fileInput} type="file" accept="image/*" className="d-none" onChange={onFileChosen}/>
                         {image && (
-                            <button type="button" className="btn btn-link btn-sm text-danger p-0 mt-1" onClick={() => setImage(null)}>
+                            <button type="button" className="btn btn-link btn-sm text-danger p-0 mt-1 d-block mx-auto" onClick={() => setImage(null)}>
                                 Remove image
                             </button>
                         )}
                     </div>
 
-                    <div className="details">
+                    <div>
                         <h5 className="section-title">Details</h5>
-                        <div className="row g-2">
+                        {/* align-items-end keeps the boxes level when a label wraps to two lines */}
+                        <div className="row g-2 align-items-end">
                             <div className="col-12 col-sm-4">
                                 <label htmlFor="recipe-prep" className="form-label small text-secondary mb-1">Prep time (mins)</label>
                                 <input id="recipe-prep" type="number" min="0" className="form-control"
