@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useEffect, useState} from "react";
 import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
@@ -48,16 +48,26 @@ const Menu = () => {
     // Signed-in state (stand-in until the backend is ready; resets on page reload)
     const [signedIn, setSignedIn] = useState(false);
 
-    // Sign-in/sign-up succeeded: close the panel and unlock the rest of the menu
+    // Small pop-up message after signing in or out (null = hidden); hides itself after 2 seconds
+    const [popupMessage, setPopupMessage] = useState<string | null>(null);
+    useEffect(() => {
+        if (!popupMessage) return;
+        const timer = setTimeout(() => setPopupMessage(null), 2000);
+        return () => clearTimeout(timer);
+    }, [popupMessage]);
+
+    // Sign-in/sign-up succeeded: close the panel, unlock the rest of the menu, and say so
     function signIn() {
         setSignedIn(true);
         setAuthView(null);
+        setPopupMessage("Signed in!");
     }
 
-    // Sign out and go Home, since Account and Lists need a signed-in user
+    // Sign out and go Home, since Account and Lists need a signed-in user, and say so
     function signOut() {
         setSignedIn(false);
         navigate("/");
+        setPopupMessage("Signed out!");
     }
 
     return (
@@ -106,6 +116,13 @@ const Menu = () => {
 
             {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
             {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
+
+            {/* key restarts the fade-in when the message changes */}
+            {popupMessage && (
+                <div key={popupMessage} className="success-popup" role="status">
+                    <i className="bi bi-check-circle-fill me-2"/>{popupMessage}
+                </div>
+            )}
         </>
     )
 }

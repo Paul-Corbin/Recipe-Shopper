@@ -11,7 +11,85 @@ type SigninProps = {
     onClose: () => void;
 };
 
+type ForgotPanelProps = {
+    title: string;
+    // The one field this panel asks for
+    label: string;
+    inputId: string;
+    inputType: string;
+    autoComplete: string;
+    // Optional extra check on the field; returns an error message, or "" if it's fine
+    validate?: (value: string) => string;
+    // Shown after submitting
+    sentMessage: string;
+    onBack: () => void;
+    onClose: () => void;
+};
+
+// Email check: something@something.something, with no spaces
+function checkEmail(email: string) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Please enter a valid email...";
+}
+
+// "Forgot ..." panel: asks for one field, then shows what happens next (stand-in until the backend is ready)
+function ForgotPanel({title, label, inputId, inputType, autoComplete, validate, sentMessage, onBack, onClose}: ForgotPanelProps) {
+    const [value, setValue] = useState("");
+    const [error, setError] = useState("");
+    const [sent, setSent] = useState(false);
+
+    function onSubmit(e: FormEvent) {
+        e.preventDefault();
+        if (!value.trim()) {
+            setError(`Please enter your ${label.toLowerCase()}...`);
+            return;
+        }
+        const problem = validate?.(value.trim()) ?? "";
+        if (problem) {
+            setError(problem);
+            return;
+        }
+        setError("");
+        setSent(true);
+        console.log(`${title} submitted`);
+    }
+
+    return (
+        <form className="wrapper" onSubmit={onSubmit} noValidate>
+            {/* X button, top right, closes the panel */}
+            <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
+            <h2 className="fw-bold text-center mb-4">{title}</h2>
+
+            {sent ? (
+                <p className="mb-3" role="status">{sentMessage}</p>
+            ) : (
+                <>
+                    <div className="mb-3">
+                        <label htmlFor={inputId} className="form-label">{label}</label>
+                        <input id={inputId} type={inputType} className="form-control" autoComplete={autoComplete} autoFocus
+                               value={value} onChange={e => { setValue(e.target.value); setError(""); }}/>
+                    </div>
+
+                    {/* Red error text, only shown when the field is empty */}
+                    {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
+
+                    <button type="submit" className="btn signin-button w-100">Submit</button>
+                </>
+            )}
+
+            {/* Back to the sign-in form, bottom right */}
+            <p className="text-end small mt-2 mb-0">
+                <button type="button" className="btn btn-link p-0 align-baseline signup-link" onClick={onBack}>
+                    Back to Sign in
+                </button>
+            </p>
+        </form>
+    )
+}
+
 export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => {
+    // Which form is showing: sign in, or one of the "Forgot ..." panels
+    const [view, setView] = useState<"signin" | "forgotUsername" | "forgotPassword">("signin");
+
     // Form fields and the sign-in error message (empty = no error)
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -29,6 +107,28 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
         onSignedIn();
     }
 
+    // Forgot username asks for the email; forgot password asks for the username
+    if (view === "forgotUsername") {
+        return (
+            <div className="signin">
+                <ForgotPanel title="Forgot Username" label="Email" inputId="forgot-username-email"
+                             inputType="email" autoComplete="email" validate={checkEmail}
+                             sentMessage="If that email has an account, we'll send its username there."
+                             onBack={() => setView("signin")} onClose={onClose}/>
+            </div>
+        )
+    }
+    if (view === "forgotPassword") {
+        return (
+            <div className="signin">
+                <ForgotPanel title="Forgot Password" label="Username" inputId="forgot-password-username"
+                             inputType="text" autoComplete="username"
+                             sentMessage="If that username has an account, we'll email you a link to reset its password."
+                             onBack={() => setView("signin")} onClose={onClose}/>
+            </div>
+        )
+    }
+
     return (
         // Dimmed layer with the form centered on top
         <div className="signin">
@@ -42,7 +142,7 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
                     <label htmlFor="signin-username" className="form-label">Username</label>
                     <input id="signin-username" className="form-control" autoComplete="username"
                            value={username} onChange={e => setUsername(e.target.value)}/>
-                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => console.log("Forgot username clicked")}>
+                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => setView("forgotUsername")}>
                         Forgot username?
                     </button>
                 </div>
@@ -52,7 +152,7 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
                     <label htmlFor="signin-password" className="form-label">Password</label>
                     <input id="signin-password" type="password" className="form-control" autoComplete="current-password"
                            value={password} onChange={e => setPassword(e.target.value)}/>
-                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => console.log("Forgot password clicked")}>
+                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => setView("forgotPassword")}>
                         Forgot password?
                     </button>
                 </div>

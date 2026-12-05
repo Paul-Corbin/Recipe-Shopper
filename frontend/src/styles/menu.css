@@ -57,3 +57,26 @@
 .side-menu .nav-link i {
     font-size: 1.4rem;
 }
+
+/* Small white pop-up ("Signed in!", "Signed out!") in the middle of the screen; fades in */
+.success-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1060;
+    background-color: #ffffff;
+    color: #212529;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgb(0 0 0 / 0.3);
+    animation: success-popup-in 0.2s ease-out;
+}
+.success-popup i {
+    color: #e37c49;
+}
+@keyframes success-popup-in {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
