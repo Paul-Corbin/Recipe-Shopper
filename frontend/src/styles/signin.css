@@ -4,6 +4,7 @@
     z-index: 1025;
     display: flex;
     top: 36px;
+    left: 0;
     height: calc(100% - 36px);
     width: 100%;
     background-color: rgba(0, 0, 0, 0.5);
