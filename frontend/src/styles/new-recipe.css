@@ -1,0 +1,122 @@
+/* White panel like the Account page: 50px in from each side, full height below the 36px top bar */
+.new-recipe-page {
+    background: linear-gradient(rgb(255, 255, 255), rgb(230, 230, 230) 100%);
+    color: #212529;
+    width: calc(100% - 100px);
+    max-width: calc(100% - 32px);
+    min-height: calc(100vh - 36px);
+    margin: auto;
+}
+
+/* Form column, centered with a max width */
+.new-recipe {
+    max-width: 760px;
+}
+
+/* Big bold title field */
+.new-recipe .title-input {
+    font-size: 1.75rem;
+    font-weight: bold;
+}
+
+/* Section headings with a light underline */
+.new-recipe .section-title {
+    font-weight: bold;
+    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+}
+
+/* Image box: same shape as a recipe card's image; dashed until an image is added */
+.new-recipe .image-drop {
+    width: 240px;
+    height: 150px;
+    border: 2px dashed rgb(0 0 0 / 0.25);
+    border-radius: 12px;
+    background-color: rgb(0 0 0 / 0.04);
+    color: #6c757d;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    cursor: pointer;
+}
+.new-recipe .image-drop:hover,
+.new-recipe .image-drop.dragging {
+    border-color: #e37c49;
+    color: #e37c49;
+}
+.new-recipe .image-drop i {
+    font-size: 36px;
+}
+.new-recipe .image-drop img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Details beside the image; drops below it when there isn't room for both */
+.new-recipe .details {
+    flex: 1 1 300px;
+    min-width: 0;
+}
+
+/* Ingredient row: narrow amount and size boxes, a wider prep style box; the ingredient name takes the rest */
+.new-recipe .amount-input {
+    flex: 0 0 90px;
+}
+.new-recipe .size-input {
+    flex: 0 0 100px;
+}
+.new-recipe .prep-input {
+    flex: 0 0 150px;
+}
+
+/* Step number label beside each step's text box */
+.new-recipe .step-number {
+    flex: 0 0 64px;
+    font-weight: bold;
+    padding-top: 6px;
+}
+
+/* Orange buttons, matching the rest of the app */
+.new-recipe .recipe-button {
+    background-image: linear-gradient(to right, #e37c49, #e69c64);
+    color: #ffffff;
+    font-weight: bold;
+}
+.new-recipe .recipe-button:hover,
+.new-recipe .recipe-button:active {
+    color: #ffffff;
+    opacity: 0.9;
+}
+
+/* "+ Add ..." buttons: orange text, no fill */
+.new-recipe .add-button {
+    color: #e37c49;
+    font-weight: bold;
+    padding-left: 0;
+}
+.new-recipe .add-button:hover {
+    color: #c9632f;
+}
+
+/* Phones: each ingredient takes two lines, Amount / Size / Prep style on top and the
+   ingredient name full width below, with the remove button beside both */
+@media (max-width: 575.98px) {
+    .new-recipe .ingredient-row {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr 1fr auto;
+        grid-template-areas:
+            "amount size prep remove"
+            "name   name name remove";
+    }
+    .new-recipe .ingredient-row .amount-input { grid-area: amount; }
+    .new-recipe .ingredient-row .size-input { grid-area: size; }
+    .new-recipe .ingredient-row .prep-input { grid-area: prep; }
+    .new-recipe .ingredient-row .name-input { grid-area: name; }
+    .new-recipe .ingredient-row .remove-button { grid-area: remove; }
+    .new-recipe .ingredient-row .form-control { min-width: 0; }
+}
