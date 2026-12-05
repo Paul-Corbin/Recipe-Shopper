@@ -1,28 +1,32 @@
 import {useState, type FormEvent} from 'react'
+import {sampleUser} from '../data/sampleUser.ts'
 import '../styles/signin.css'
 
 type SigninProps = {
     // Switches to the sign-up panel
     onSwitchToSignup: () => void;
+    // Called once the sign-in succeeds
+    onSignedIn: () => void;
     // Closes the panel
     onClose: () => void;
 };
 
-export const Signin = ({onSwitchToSignup, onClose}: SigninProps) => {
+export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => {
     // Form fields and the sign-in error message (empty = no error)
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
     const [error, setError] = useState("");
 
-    // Check fields, then sign in (stand-in until the backend is ready)
+    // Sign in only if the username and password match the sample user (stand-in until the backend is ready)
     function onSubmit(e: FormEvent) {
         e.preventDefault();
-        if (!username || !password) {
+        if (username.trim() !== sampleUser.username || password !== sampleUser.password) {
             setError("Incorrect username or password...");
             return;
         }
         setError("");
         console.log("Sign in:", username);
+        onSignedIn();
     }
 
     return (

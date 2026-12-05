@@ -5,6 +5,7 @@ import RecipePage from "./pages/RecipePage";
 import Account from "./pages/Account";
 import Lists from "./pages/Lists";
 import ListPage from "./pages/ListPage";
+import NewRecipe from "./pages/NewRecipe";
 import {sampleRecipes} from "./data/sampleRecipes";
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
                 <Route path="account" element={<Account/>}/>
                 <Route path="lists" element={<Lists/>}/>
                 <Route path="lists/:listId" element={<ListPage/>}/>
+                <Route path="new-recipe" element={<NewRecipe/>}/>
             </Route>
         </Routes>
     </BrowserRouter>

@@ -31,6 +31,7 @@ function MenuItem({icon, label, onClick}: MenuItemProps) {
 const PAGE_TITLES: Record<string, string> = {
     "/account": "Account",
     "/lists": "Lists",
+    "/new-recipe": "New Recipe",
 };
 
 const Menu = () => {
@@ -43,6 +44,21 @@ const Menu = () => {
 
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
     const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
+
+    // Signed-in state (stand-in until the backend is ready; resets on page reload)
+    const [signedIn, setSignedIn] = useState(false);
+
+    // Sign-in/sign-up succeeded: close the panel and unlock the rest of the menu
+    function signIn() {
+        setSignedIn(true);
+        setAuthView(null);
+    }
+
+    // Sign out and go Home, since Account and Lists need a signed-in user
+    function signOut() {
+        setSignedIn(false);
+        navigate("/");
+    }
 
     return (
         <>
@@ -70,19 +86,26 @@ const Menu = () => {
                     <h5 className="offcanvas-title text-truncate" id="sideMenuLabel" title={title}>{title}</h5>
                     <button type="button" className="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
-                {/* Menu links */}
+                {/* Menu links: signed out shows only Home and Sign in */}
                 <div className="offcanvas-body">
                     <ul className="navbar-nav">
                         <MenuItem icon="bi bi-house-fill" label="Home" onClick={() => navigate("/")}/>
-                        <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => navigate("/account")}/>
-                        <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => navigate("/lists")}/>
-                        <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setAuthView(authView ? null : "signin")}/>
+                        {signedIn ? (
+                            <>
+                                <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => navigate("/account")}/>
+                                <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => navigate("/lists")}/>
+                                <MenuItem icon="bi bi-plus-circle-fill" label="New Recipe" onClick={() => navigate("/new-recipe")}/>
+                                <MenuItem icon="bi bi-door-closed-fill" label="Sign out" onClick={signOut}/>
+                            </>
+                        ) : (
+                            <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setAuthView(authView ? null : "signin")}/>
+                        )}
                     </ul>
                 </div>
             </div>
 
-            {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onClose={() => setAuthView(null)}/>}
-            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onClose={() => setAuthView(null)}/>}
+            {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
+            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
         </>
     )
 }

@@ -4,12 +4,14 @@ import '../styles/signin.css'
 type SignupProps = {
     // Switches back to the sign-in panel
     onSwitchToSignin: () => void;
+    // Called once the new account is made; signs the user in
+    onSignedIn: () => void;
     // Closes the panel
     onClose: () => void;
 };
 
 // Uses the same panel styles as Signin (signin.css)
-export const Signup = ({onSwitchToSignin, onClose}: SignupProps) => {
+export const Signup = ({onSwitchToSignin, onSignedIn, onClose}: SignupProps) => {
     // Form fields and the sign-up error message (empty = no error)
     const [username, setUsername] = useState("");
     const [email, setEmail] = useState("");
@@ -30,6 +32,7 @@ export const Signup = ({onSwitchToSignin, onClose}: SignupProps) => {
         }
         setError("");
         console.log("Sign up:", username, email);
+        onSignedIn();
     }
 
     return (
