@@ -1,0 +1,31 @@
+import type {RecipeCollection} from '../components/RecipeCollection.ts'
+import {sampleRecipes} from './sampleRecipes.ts'
+
+// Names for the 15 pretend lists
+const listNames = [
+    "Paul's Favorites", "Weeknight Dinners", "Meal Prep", "Date Night", "Quick Lunches",
+    "Comfort Food", "Game Day", "Healthy Picks", "Spicy Stuff", "Family Classics",
+    "Try Soon", "Holiday Menu", "Budget Meals", "Summer Grilling", "Leftover Ideas",
+];
+
+// Seeded random numbers (0-1) so the lists come out the same on every load
+function seededRandom(seed: number) {
+    return () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+const random = seededRandom(42);
+
+// 15 dummy lists, each a random pick of 6-20 sample recipes (stand-in for API call)
+export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
+    const size = 6 + Math.floor(random() * 15);
+    const shuffled = [...sampleRecipes].sort(() => random() - 0.5);
+    return {
+        id: String(i + 1),
+        name,
+        recipes: shuffled.slice(0, size),
+    };
+});
