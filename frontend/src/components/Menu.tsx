@@ -34,7 +34,13 @@ const PAGE_TITLES: Record<string, string> = {
     "/new-recipe": "New Recipe",
 };
 
-const Menu = () => {
+type MenuProps = {
+    // Signed-in state lives in App so the page guards can use it too
+    signedIn: boolean;
+    setSignedIn: (signedIn: boolean) => void;
+};
+
+const Menu = ({signedIn, setSignedIn}: MenuProps) => {
     const navigate = useNavigate();
     const {pathname} = useLocation();
     // On a list's page, look up its name (stand-in for API call)
@@ -44,9 +50,6 @@ const Menu = () => {
 
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
     const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
-
-    // Signed-in state (stand-in until the backend is ready; resets on page reload)
-    const [signedIn, setSignedIn] = useState(false);
 
     // Small pop-up message after signing in or out (null = hidden); hides itself after 2 seconds
     const [popupMessage, setPopupMessage] = useState<string | null>(null);
