@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {Link, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
 
@@ -25,7 +26,17 @@ function MenuItem({icon, label, onClick}: MenuItemProps) {
     );
 }
 
+// Side menu title for each page; anything else shows "Menu"
+const PAGE_TITLES: Record<string, string> = {
+    "/account": "Account",
+    "/lists": "Lists",
+};
+
 const Menu = () => {
+    const navigate = useNavigate();
+    const {pathname} = useLocation();
+    const title = PAGE_TITLES[pathname] ?? "Menu";
+
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
     const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
 
@@ -43,22 +54,23 @@ const Menu = () => {
                 >
                     <i className="bi bi-list"/>
                 </button>
-                <span className="navbar-brand me-auto ms-2">Recipe Shopper</span>
+                {/* App title links back to the recipe list */}
+                <Link to="/" className="navbar-brand me-auto ms-2">Recipe Shopper</Link>
             </nav>
 
             {/* Side menu: slides in from the left */}
             <div className="offcanvas offcanvas-start side-menu" tabIndex={-1} id="sideMenu" aria-labelledby="sideMenuLabel">
                 {/* Header with title and close button */}
                 <div className="offcanvas-header">
-                    <h5 className="offcanvas-title" id="sideMenuLabel">Menu</h5>
+                    <h5 className="offcanvas-title" id="sideMenuLabel">{title}</h5>
                     <button type="button" className="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
                 {/* Menu links */}
                 <div className="offcanvas-body">
                     <ul className="navbar-nav">
-                        <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => console.log("Account clicked")}/>
-                        <MenuItem icon="bi bi-star-fill" label="Favorites" onClick={() => console.log("Favorites clicked")}/>
-                        <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => console.log("Lists clicked")}/>
+                        <MenuItem icon="bi bi-house-fill" label="Home" onClick={() => navigate("/")}/>
+                        <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => navigate("/account")}/>
+                        <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => navigate("/lists")}/>
                         <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setAuthView(authView ? null : "signin")}/>
                     </ul>
                 </div>

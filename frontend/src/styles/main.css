@@ -27,3 +27,15 @@ body {
     --bs-pagination-focus-color: var(--bs-pagination-color);
     --bs-pagination-focus-bg: var(--bs-pagination-bg);
 }
+
+/* New List button in the app's orange */
+.new-list-button {
+    background-image: linear-gradient(to right, #e37c49, #e69c64);
+    color: #ffffff;
+    font-weight: bold;
+}
+.new-list-button:hover,
+.new-list-button:active {
+    color: #ffffff;
+    opacity: 0.9;
+}

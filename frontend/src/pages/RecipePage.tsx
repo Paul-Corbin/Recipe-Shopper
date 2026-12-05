@@ -2,14 +2,11 @@ import {useState} from 'react'
 import RecipeList from '../components/RecipeList.tsx'
 import Pager from '../components/Pager.tsx'
 import type {Recipe} from '../components/Recipe.ts'
-import {sampleRecipes} from '../data/sampleRecipes.ts'
 
 const PAGE_SIZE = 18;
 
-const Home = () => {
-    // Stand-in for API call
-    const recipes: Recipe[] = sampleRecipes;
-
+// Recipe grid with page buttons; fills itself from whatever recipes it's given
+const RecipePage = ({recipes}: { recipes: Recipe[] }) => {
     // Current page and the recipes shown on it
     const [page, setPage] = useState(1);
     const pageCount = Math.ceil(recipes.length / PAGE_SIZE);
@@ -29,4 +26,4 @@ const Home = () => {
         </main>
     )
 }
-export default Home;
+export default RecipePage;
