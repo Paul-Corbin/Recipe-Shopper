@@ -23,7 +23,7 @@ const random = seededRandom(42);
 // 15 dummy lists owned by the sample user, each a random pick of 6-20 sample recipes (stand-in for API call);
 // Paul's Favorites also starts with the long-named recipes so they show on the Lists page.
 // Favorites and every third list start private; the rest start public.
-export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
+const userLists: RecipeCollection[] = listNames.map((name, i) => {
     const size = 6 + Math.floor(random() * 15);
     const shuffled = [...sampleRecipes].sort(() => random() - 0.5);
     const isFavorites = name === "Paul's Favorites";
@@ -40,3 +40,24 @@ export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
             : picked,
     };
 });
+
+// 10 dummy lists owned by other pretend users (user-2 to user-6); most are public, so they show on
+// Discover Lists, and a few are private, so they don't. Made after the lists above, so those stay the same.
+const otherListNames = [
+    "Maria's Weeknight Wins", "Taco Tuesday", "Vegetarian Favorites", "Slow Cooker Ideas", "Kids Approved",
+    "One-Pan Dinners", "Grandma's Secrets", "High Protein", "Soup Season", "Brunch Club",
+];
+const otherLists: RecipeCollection[] = otherListNames.map((name, i) => {
+    const size = 6 + Math.floor(random() * 15);
+    const shuffled = [...sampleRecipes].sort(() => random() - 0.5);
+    return {
+        id: String(listNames.length + i + 1),
+        name,
+        userId: `user-${2 + (i % 5)}`,
+        private: i % 4 === 3,
+        recipes: shuffled.slice(0, size),
+    };
+});
+
+// All sample lists: the sample user's first, then everyone else's
+export const sampleLists: RecipeCollection[] = [...userLists, ...otherLists];

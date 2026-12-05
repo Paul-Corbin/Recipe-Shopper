@@ -65,17 +65,18 @@
     font-size: 48px;
 }
 
-/* "See More" card at the end of a list row; same frame as a recipe card */
+/* "See More" card at the end of a list row; same frame as a recipe card, in a pastel off-white
+   with warm brown text so it stays readable */
 .recipe-thumb.see-more {
+    background-color: #f8f1e9;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: #ffffff;
+    color: #8a5a44;
     font-weight: bold;
     font-size: 1.05rem;
-    text-shadow: #333333 1px 1px 2px;
 }
 .recipe-thumb.see-more i {
     font-size: 40px;
-    color: rgb(255 255 255 / 0.9);
+    color: #b07a5e;
 }

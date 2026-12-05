@@ -4,9 +4,8 @@ import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
 import RecipePage from "./pages/RecipePage";
 import Account from "./pages/Account";
-import Lists from "./pages/Lists";
+import ListsPage from "./pages/ListsPage";
 import ListPage from "./pages/ListPage";
-import DiscoverLists from "./pages/DiscoverLists";
 import NewRecipe from "./pages/NewRecipe";
 import {sampleRecipes} from "./data/sampleRecipes";
 import {sampleLists} from "./data/sampleLists";
@@ -69,10 +68,12 @@ function App() {
   const myRecipes = recipes.filter(recipe => recipe.userId === sampleUser.id);
 
   // My Lists: the signed-in user's own lists. Discover Lists: every public list, from anyone.
-  const myLists = lists.filter(list => list.userId === sampleUser.id);
+  // (My Lists also shows other users' lists you saved, as long as they're still public)
+  const myLists = lists.filter(list => list.userId === sampleUser.id
+      || (sampleUser.savedListIds.includes(list.id) && !list.private));
   const publicLists = lists.filter(list => !list.private);
-  // Lists whose own page you can open: all of them when signed in, only public ones when signed out
-  const openableLists = signedIn ? lists : publicLists;
+  // Lists whose own page you can open: public ones, plus your own private ones when signed in
+  const openableLists = signedIn ? lists.filter(list => !list.private || list.userId === sampleUser.id) : publicLists;
 
   return (
     <BrowserRouter>
@@ -80,15 +81,21 @@ function App() {
         <Routes>
             <Route path = "/">
                 {/* Home: the recipe page filled with sample data plus saved recipes (stand-in for API call) */}
-                <Route index element={<RecipePage recipes={recipes}/>}/>
-                {/* Every other page needs a signed-in user; signed out sends you to Home */}
+                {/* (The key on shared pages gives each its own search and page number when switching between them) */}
+                <Route index element={<RecipePage key="discover-recipes" recipes={recipes}/>}/>
+                {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}><Account/></RequireSignIn>}/>
+                {/* My Lists and Discover Lists are the same page with different lists, like the two recipe pages */}
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>
-                    <Lists lists={myLists} onAddList={addList} onTogglePrivate={togglePrivate}/>
+                    <ListsPage key="my-lists" lists={myLists} emptyMessage="You don't have any lists yet."
+                               onTogglePrivate={togglePrivate} onAddList={addList}/>
                 </RequireSignIn>}/>
-                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage recipes={myRecipes}/></RequireSignIn>}/>
+                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage key="my-recipes" recipes={myRecipes}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
-                <Route path="discover-lists" element={<DiscoverLists lists={publicLists}/>}/>
+                <Route path="discover-lists" element={
+                    <ListsPage key="discover-lists" lists={publicLists} emptyMessage="No public lists yet."
+                               onTogglePrivate={signedIn ? togglePrivate : undefined}/>
+                }/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
                 <Route path="lists/:listId" element={<ListPage lists={openableLists}/>}/>
                 <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>
