@@ -11,7 +11,7 @@ export const Signin = () => {
     function onSubmit(e: FormEvent) {
         e.preventDefault();
         if (!username || !password) {
-            setError("Please enter your username and password.");
+            setError("Incorrect username or password...");
             return;
         }
         setError("");
