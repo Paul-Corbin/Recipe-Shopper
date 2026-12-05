@@ -83,14 +83,18 @@ function App() {
   // Lists whose own page you can open: public ones, plus your own private ones when signed in
   const openableLists = signedIn ? lists.filter(list => !list.private || list.userId === sampleUser.id) : publicLists;
 
+  // Signed in, lists get Private/Public buttons (your own) or Save/Remove buttons (other people's), both on the
+  // Lists pages and on a list's own page; signed out, none of them
+  const listActions = {
+    savedListIds,
+    onTogglePrivate: signedIn ? togglePrivate : undefined,
+    onToggleSaved: signedIn ? toggleSaved : undefined,
+  };
+
   // My Lists and Discover Lists are the same page, only filled with different lists (like the two recipe pages).
-  // Signed in, it has the New List button, Private/Public buttons on your own lists and Save/Remove buttons
-  // on other people's; signed out, none of them. The key gives each its own search and page number when switching.
+  // Signed in, it also has the New List button. The key gives each its own search and page number when switching.
   function listsPage(key: string, pageLists: RecipeCollection[]) {
-    return <ListsPage key={key} lists={pageLists} savedListIds={savedListIds}
-                      onTogglePrivate={signedIn ? togglePrivate : undefined}
-                      onToggleSaved={signedIn ? toggleSaved : undefined}
-                      onAddList={signedIn ? addList : undefined}/>;
+    return <ListsPage key={key} lists={pageLists} {...listActions} onAddList={signedIn ? addList : undefined}/>;
   }
 
   return (
@@ -108,7 +112,7 @@ function App() {
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
                 <Route path="discover-lists" element={listsPage("discover-lists", publicLists)}/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
-                <Route path="lists/:listId" element={<ListPage lists={openableLists}/>}/>
+                <Route path="lists/:listId" element={<ListPage lists={openableLists} {...listActions}/>}/>
                 <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>
                 {/* Unknown addresses go Home too */}
                 <Route path="*" element={<Navigate to="/" replace/>}/>

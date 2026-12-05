@@ -3,26 +3,22 @@ import ListSection from '../components/ListSection.tsx'
 import {NewListForm} from '../components/NewListForm.tsx'
 import Pager from '../components/Pager.tsx'
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
-import {sampleUser} from '../data/sampleUser.ts'
+import {listButtonProps, type ListActions} from '../components/listButtonProps.ts'
 
 // Lists per page; with this many or fewer there's no search box or page buttons
 const PAGE_SIZE = 10;
 
-type ListsPageProps = {
+// Besides these, takes the saved lists and Private/Public and Save/Remove handlers (ListActions);
+// when given (signed in), each list gets the button that fits it
+type ListsPageProps = ListActions & {
     lists: RecipeCollection[];
-    // Flips a list between private and public; when given (signed in), lists the user owns get the Private/Public button
-    onTogglePrivate?: (listId: string) => void;
-    // Other users' lists the signed-in user saved, and saves/removes one; when given (signed in),
-    // lists the user doesn't own get the Save/Remove button
-    savedListIds?: string[];
-    onToggleSaved?: (listId: string) => void;
     // Adds a new, empty list; when given (signed in), the page has a New List button
     onAddList?: (name: string, isPrivate: boolean) => void;
 };
 
 // A page of recipe lists with a name search and page buttons; fills itself from whatever lists it's given.
 // Used for both My Lists and Discover Lists, the same way RecipePage is used for My Recipes and Discover Recipes.
-const ListsPage = ({lists, onTogglePrivate, savedListIds = [], onToggleSaved, onAddList}: ListsPageProps) => {
+const ListsPage = ({lists, onAddList, ...actions}: ListsPageProps) => {
     // New List form starts hidden; opened by the New List button
     const [showNewList, setShowNewList] = useState(false);
 
@@ -84,17 +80,9 @@ const ListsPage = ({lists, onTogglePrivate, savedListIds = [], onToggleSaved, on
                 ? <p className="text-center text-white-50">No lists here yet.</p>
                 : matches.length === 0
                 ? <p className="text-center text-white-50">No lists match "{search.trim()}".</p>
-                : pageLists.map(list => {
-                    // The list's owner gets the Private/Public button; everyone else gets Save/Remove
-                    const isOwn = list.userId === sampleUser.id;
-                    return (
-                        <ListSection key={list.id} id={list.id} title={list.name} recipes={list.recipes}
-                                     isPrivate={list.private}
-                                     onTogglePrivate={onTogglePrivate && isOwn ? () => onTogglePrivate(list.id) : undefined}
-                                     isSaved={savedListIds.includes(list.id)}
-                                     onToggleSaved={onToggleSaved && !isOwn ? () => onToggleSaved(list.id) : undefined}/>
-                    );
-                })}
+                : pageLists.map(list => (
+                    <ListSection key={list.id} id={list.id} recipes={list.recipes} {...listButtonProps(list, actions)}/>
+                ))}
             <Pager page={page} pageCount={pageCount} onChange={changePage}/>
 
             {showNewList && <NewListForm onCreate={addList} onClose={() => setShowNewList(false)}/>}

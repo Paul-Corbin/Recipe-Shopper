@@ -1,12 +1,18 @@
-import {useState} from 'react'
+import {useState, type ReactNode} from 'react'
 import RecipeList from '../components/RecipeList.tsx'
 import Pager from '../components/Pager.tsx'
 import type {Recipe} from '../components/Recipe.ts'
 
 const PAGE_SIZE = 18;
 
+type RecipePageProps = {
+    recipes: Recipe[];
+    // Optional button for the top left corner
+    cornerButton?: ReactNode;
+};
+
 // Recipe grid with a title search box and page buttons; fills itself from whatever recipes it's given
-const RecipePage = ({recipes}: { recipes: Recipe[] }) => {
+const RecipePage = ({recipes, cornerButton}: RecipePageProps) => {
     // Search text; only recipes whose name contains it (any case) are shown
     const [search, setSearch] = useState("");
     const query = search.trim().toLowerCase();
@@ -30,10 +36,14 @@ const RecipePage = ({recipes}: { recipes: Recipe[] }) => {
     }
 
     return (
-        // Full-width Bootstrap container with vertical padding
-        <main className="container-fluid py-3">
-            {/* Search by recipe title, centered above the grid */}
-            <div className="input-group recipe-search mx-auto mb-3">
+        // Full-width Bootstrap container with vertical padding; position-relative lets a corner button sit in the top left
+        <main className="container-fluid py-3 position-relative">
+            {/* Optional button in the top left corner (a list's Private/Public or Save/Remove);
+                floats without taking up space, like My Lists' New List button */}
+            {cornerButton && <div className="position-absolute top-0 start-0 mt-3 corner-button">{cornerButton}</div>}
+
+            {/* Search by recipe title, centered above the grid; with a corner button, narrow screens move it right (main.css) */}
+            <div className={`input-group recipe-search mx-auto mb-3${cornerButton ? " beside-corner-button" : ""}`}>
                 <span className="input-group-text"><i className="bi bi-search"/></span>
                 <input type="search" className="form-control" placeholder="Search recipes..." aria-label="Search recipes by title"
                        value={search} onChange={e => changeSearch(e.target.value)}/>

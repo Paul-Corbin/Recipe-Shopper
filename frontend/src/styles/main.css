@@ -69,3 +69,18 @@ body {
         width: auto;
     }
 }
+
+/* A list's own page: its Private/Public or Save/Remove button in the top left corner, lined up with the
+   middle of the search box; on narrow screens the search box moves right to make room for it */
+.corner-button {
+    padding-top: 0.2rem;
+    /* Same inset as the page's side padding, so it lines up with the cards' left edge */
+    margin-left: calc(var(--bs-gutter-x, 1.5rem) * 0.5);
+}
+@media (max-width: 767.98px) {
+    .beside-corner-button {
+        margin-left: 110px !important;
+        margin-right: 0 !important;
+        width: auto;
+    }
+}
