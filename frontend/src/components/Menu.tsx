@@ -1,7 +1,8 @@
 import {useState} from "react";
-import {Link, useLocation, useNavigate} from "react-router-dom";
+import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
+import {sampleLists} from "../data/sampleLists.ts";
 
 type MenuItemProps = {
     icon: string;
@@ -26,7 +27,7 @@ function MenuItem({icon, label, onClick}: MenuItemProps) {
     );
 }
 
-// Side menu title for each page; anything else shows "Menu"
+// Side menu title for each page; a single list's page shows that list's name, anything else "Menu"
 const PAGE_TITLES: Record<string, string> = {
     "/account": "Account",
     "/lists": "Lists",
@@ -35,7 +36,10 @@ const PAGE_TITLES: Record<string, string> = {
 const Menu = () => {
     const navigate = useNavigate();
     const {pathname} = useLocation();
-    const title = PAGE_TITLES[pathname] ?? "Menu";
+    // On a list's page, look up its name (stand-in for API call)
+    const listId = matchPath("/lists/:listId", pathname)?.params.listId;
+    const listName = sampleLists.find(list => list.id === listId)?.name;
+    const title = listName ?? PAGE_TITLES[pathname] ?? "Menu";
 
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
     const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
@@ -62,8 +66,9 @@ const Menu = () => {
             <div className="offcanvas offcanvas-start side-menu" tabIndex={-1} id="sideMenu" aria-labelledby="sideMenuLabel">
                 {/* Header with title and close button */}
                 <div className="offcanvas-header">
-                    <h5 className="offcanvas-title" id="sideMenuLabel">{title}</h5>
-                    <button type="button" className="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"/>
+                    {/* Long titles end in "..."; hover shows the full name */}
+                    <h5 className="offcanvas-title text-truncate" id="sideMenuLabel" title={title}>{title}</h5>
+                    <button type="button" className="btn-close btn-close-white flex-shrink-0" data-bs-dismiss="offcanvas" aria-label="Close"/>
                 </div>
                 {/* Menu links */}
                 <div className="offcanvas-body">

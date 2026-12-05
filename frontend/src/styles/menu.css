@@ -36,6 +36,10 @@
 .side-menu .offcanvas-header {
     background-image: linear-gradient(to right, #e37c49, #e69c64);
 }
+/* Lets a long title shrink so text-truncate can add "..." */
+.side-menu .offcanvas-title {
+    min-width: 0;
+}
 
 /* Side menu links */
 .side-menu .nav-link {

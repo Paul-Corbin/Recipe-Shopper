@@ -1,5 +1,5 @@
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
-import {sampleRecipes} from './sampleRecipes.ts'
+import {longNameRecipes, sampleRecipes} from './sampleRecipes.ts'
 
 // Names for the 15 pretend lists
 const listNames = [
@@ -19,14 +19,20 @@ function seededRandom(seed: number) {
 }
 const random = seededRandom(42);
 
-// 15 dummy lists, each a random pick of 6-20 sample recipes (stand-in for API call)
+// 15 dummy lists, each a random pick of 6-20 sample recipes (stand-in for API call);
+// Paul's Favorites also starts with the long-named recipes so they show on the Lists page
 export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
     const size = 6 + Math.floor(random() * 15);
     const shuffled = [...sampleRecipes].sort(() => random() - 0.5);
+    const isFavorites = name === "Paul's Favorites";
+    const picked = shuffled.slice(0, size);
     return {
         id: String(i + 1),
         name,
-        isFavorites: name === "Paul's Favorites",
-        recipes: shuffled.slice(0, size),
+        isFavorites,
+        // Long-named recipes up front, without repeating any the random pick already has
+        recipes: isFavorites
+            ? [...longNameRecipes, ...picked.filter(r => !longNameRecipes.includes(r))]
+            : picked,
     };
 });
