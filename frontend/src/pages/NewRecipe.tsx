@@ -1,4 +1,6 @@
 import {useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent} from 'react'
+import {useNavigate} from 'react-router-dom'
+import type {Recipe} from '../components/Recipe.ts'
 import '../styles/new-recipe.css'
 
 // One ingredient row, e.g. 1 1/2 | cloves | garlic | minced
@@ -36,15 +38,31 @@ function parseAmount(text: string): number | null {
 }
 const isBadAmount = (text: string) => Number.isNaN(parseAmount(text));
 
+// Makes a text box exactly as tall as its text (never shorter than its starting rows)
+function growToFit(box: HTMLTextAreaElement) {
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight + (box.offsetHeight - box.clientHeight)}px`;
+}
+
 // New Recipe page: title, description, image, times/servings, ingredients, and steps
-const NewRecipe = () => {
+// Number from a minutes/servings box; null when left blank
+const toNumber = (text: string) => text.trim() === "" ? null : Number(text);
+
+type NewRecipeProps = {
+    // Adds the saved recipe to the recipe list
+    onSave: (recipe: Recipe) => void;
+};
+
+const NewRecipe = ({onSave}: NewRecipeProps) => {
+    const navigate = useNavigate();
+
     // Text fields
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
 
     // Times (minutes) and servings
     const [prepTime, setPrepTime] = useState("");
-    const [additionalTime, setAdditionalTime] = useState("");
+    const [cookTime, setCookTime] = useState("");
     const [servings, setServings] = useState("");
 
     // Ingredient and step rows; each starts with one empty row
@@ -89,7 +107,7 @@ const NewRecipe = () => {
         setSteps(rows => rows.map(row => row.id === id ? {...row, text} : row));
     }
 
-    // Save the recipe (stand-in until the backend is ready)
+    // Save the recipe to the recipe list, then show it on Home (stand-in until the backend is ready)
     function onSubmit(e: FormEvent) {
         e.preventDefault();
         if (!title.trim()) {
@@ -101,11 +119,25 @@ const NewRecipe = () => {
             return;
         }
         setError("");
-        console.log("New recipe:", {
-            title: title.trim(),
+
+        // Card footer: one line per time that was filled in, like the sample recipes
+        const prepMins = toNumber(prepTime);
+        const cookMins = toNumber(cookTime);
+        const footer = [
+            prepMins !== null ? `Prep time: ${prepMins} mins.` : "",
+            cookMins !== null ? `Cook time: ${cookMins} mins.` : "",
+        ].filter(Boolean).join("\n");
+
+        const recipe: Recipe = {
+            id: `new-${Date.now()}`,
+            name: title.trim(),
             description: description.trim(),
-            image: image?.file.name ?? null,
-            prepTime, additionalTime, servings,
+            footer,
+            // Its own image link, so it keeps working after this page closes and frees the preview
+            img: image ? URL.createObjectURL(image.file) : "",
+            prepTime: prepMins,
+            cookTime: cookMins,
+            servings: toNumber(servings),
             ingredients: ingredients.filter(i => i.name.trim()).map(({amount, size, name, prep}) => ({
                 amount: parseAmount(amount),
                 size: size.trim(),
@@ -113,7 +145,9 @@ const NewRecipe = () => {
                 prep: prep.trim(),
             })),
             steps: steps.map(s => s.text.trim()).filter(Boolean),
-        });
+        };
+        onSave(recipe);
+        navigate("/");
     }
 
     return (
@@ -124,9 +158,10 @@ const NewRecipe = () => {
                 <input className="form-control form-control-lg title-input mb-3" placeholder="Recipe title"
                        aria-label="Recipe title" value={title} onChange={e => { setTitle(e.target.value); setError(""); }}/>
 
-                {/* Smaller description field */}
-                <textarea className="form-control mb-4" rows={2} placeholder="Short description"
-                          aria-label="Description" value={description} onChange={e => setDescription(e.target.value)}/>
+                {/* Smaller description field; grows taller as you type */}
+                <textarea className="form-control auto-grow mb-4" rows={2} placeholder="Short description"
+                          aria-label="Description" value={description}
+                          onChange={e => { setDescription(e.target.value); growToFit(e.target); }}/>
 
                 {/* Image, with the times and servings below it */}
                 <div className="mb-4">
@@ -165,9 +200,9 @@ const NewRecipe = () => {
                                        value={prepTime} onChange={e => setPrepTime(e.target.value)}/>
                             </div>
                             <div className="col-12 col-sm-4">
-                                <label htmlFor="recipe-additional" className="form-label small text-secondary mb-1">Additional time (mins)</label>
-                                <input id="recipe-additional" type="number" min="0" className="form-control"
-                                       value={additionalTime} onChange={e => setAdditionalTime(e.target.value)}/>
+                                <label htmlFor="recipe-cook" className="form-label small text-secondary mb-1">Cook time (mins)</label>
+                                <input id="recipe-cook" type="number" min="0" className="form-control"
+                                       value={cookTime} onChange={e => setCookTime(e.target.value)}/>
                             </div>
                             <div className="col-12 col-sm-4">
                                 <label htmlFor="recipe-servings" className="form-label small text-secondary mb-1">Servings</label>

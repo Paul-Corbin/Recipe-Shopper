@@ -19,6 +19,12 @@
     font-weight: bold;
 }
 
+/* Text boxes that grow to fit their text: no scrollbar or drag handle needed */
+.new-recipe .auto-grow {
+    overflow: hidden;
+    resize: none;
+}
+
 /* Section headings with a light underline */
 .new-recipe .section-title {
     font-weight: bold;
