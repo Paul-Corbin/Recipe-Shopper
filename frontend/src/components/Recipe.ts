@@ -12,6 +12,8 @@ export interface Recipe {
     description: string;
     footer: string;
     img: string;
+    // The user who added the recipe (shows on their My Recipes page)
+    userId?: string;
     // Filled in for recipes made on the New Recipe page; the sample recipes leave these out
     prepTime?: number | null;
     cookTime?: number | null;

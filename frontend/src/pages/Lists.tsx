@@ -2,6 +2,7 @@ import {useState} from 'react'
 import ListSection from '../components/ListSection.tsx'
 import {NewListForm} from '../components/NewListForm.tsx'
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
+import {sampleUser} from '../data/sampleUser.ts'
 
 type ListsProps = {
     lists: RecipeCollection[];
@@ -32,7 +33,9 @@ const Lists = ({lists, onAddList, onTogglePrivate}: ListsProps) => {
 
             {orderedLists.map(list => (
                 <ListSection key={list.id} id={list.id} title={list.name} recipes={list.recipes}
-                             isPrivate={list.private} onTogglePrivate={() => onTogglePrivate(list.id)}/>
+                             isPrivate={list.private}
+                             // Only the list's owner gets the Private/Public button
+                             onTogglePrivate={list.userId === sampleUser.id ? () => onTogglePrivate(list.id) : undefined}/>
             ))}
 
             {showNewList && <NewListForm onCreate={onAddList} onClose={() => setShowNewList(false)}/>}

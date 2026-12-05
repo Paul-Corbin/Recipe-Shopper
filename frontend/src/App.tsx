@@ -6,6 +6,7 @@ import RecipePage from "./pages/RecipePage";
 import Account from "./pages/Account";
 import Lists from "./pages/Lists";
 import ListPage from "./pages/ListPage";
+import DiscoverLists from "./pages/DiscoverLists";
 import NewRecipe from "./pages/NewRecipe";
 import {sampleRecipes} from "./data/sampleRecipes";
 import {sampleLists} from "./data/sampleLists";
@@ -64,9 +65,18 @@ function App() {
     setLists(current => current.map(list => list.id === listId ? {...list, private: !list.private} : list));
   }
 
+  // My Recipes: the recipes the signed-in user added
+  const myRecipes = recipes.filter(recipe => recipe.userId === sampleUser.id);
+
+  // My Lists: the signed-in user's own lists. Discover Lists: every public list, from anyone.
+  const myLists = lists.filter(list => list.userId === sampleUser.id);
+  const publicLists = lists.filter(list => !list.private);
+  // Lists whose own page you can open: all of them when signed in, only public ones when signed out
+  const openableLists = signedIn ? lists : publicLists;
+
   return (
     <BrowserRouter>
-        <Menu signedIn={signedIn} onSignIn={signIn} onSignOut={signOut} lists={lists}/>
+        <Menu signedIn={signedIn} onSignIn={signIn} onSignOut={signOut} lists={openableLists}/>
         <Routes>
             <Route path = "/">
                 {/* Home: the recipe page filled with sample data plus saved recipes (stand-in for API call) */}
@@ -74,9 +84,13 @@ function App() {
                 {/* Every other page needs a signed-in user; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}><Account/></RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>
-                    <Lists lists={lists} onAddList={addList} onTogglePrivate={togglePrivate}/>
+                    <Lists lists={myLists} onAddList={addList} onTogglePrivate={togglePrivate}/>
                 </RequireSignIn>}/>
-                <Route path="lists/:listId" element={<RequireSignIn signedIn={signedIn}><ListPage lists={lists}/></RequireSignIn>}/>
+                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage recipes={myRecipes}/></RequireSignIn>}/>
+                {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
+                <Route path="discover-lists" element={<DiscoverLists lists={publicLists}/>}/>
+                {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
+                <Route path="lists/:listId" element={<ListPage lists={openableLists}/>}/>
                 <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>
                 {/* Unknown addresses go Home too */}
                 <Route path="*" element={<Navigate to="/" replace/>}/>

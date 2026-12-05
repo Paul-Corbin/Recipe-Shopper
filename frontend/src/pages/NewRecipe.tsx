@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent} from 'react'
 import {useNavigate} from 'react-router-dom'
 import type {Recipe} from '../components/Recipe.ts'
+import {sampleUser} from '../data/sampleUser.ts'
 import '../styles/new-recipe.css'
 
 // One ingredient row, e.g. 1 1/2 | cloves | garlic | minced
@@ -135,6 +136,8 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
             footer,
             // Its own image link, so it keeps working after this page closes and frees the preview
             img: image ? URL.createObjectURL(image.file) : "",
+            // Made by the signed-in user, so it also shows on My Recipes
+            userId: sampleUser.id,
             prepTime: prepMins,
             cookTime: cookMins,
             servings: toNumber(servings),
