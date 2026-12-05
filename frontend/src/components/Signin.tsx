@@ -1,7 +1,14 @@
 import {useState, type FormEvent} from 'react'
 import '../styles/signin.css'
 
-export const Signin = () => {
+type SigninProps = {
+    // Switches to the sign-up panel
+    onSwitchToSignup: () => void;
+    // Closes the panel
+    onClose: () => void;
+};
+
+export const Signin = ({onSwitchToSignup, onClose}: SigninProps) => {
     // Form fields and the sign-in error message (empty = no error)
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -22,6 +29,8 @@ export const Signin = () => {
         // Dimmed layer with the form centered on top
         <div className="signin">
             <form className="wrapper" onSubmit={onSubmit} noValidate>
+                {/* X button, top right, closes the panel */}
+                <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
                 <h2 className="fw-bold text-center mb-4">Welcome Back</h2>
 
                 {/* Username with forgot link */}
@@ -52,7 +61,7 @@ export const Signin = () => {
                 {/* Sign up link, bottom right */}
                 <p className="text-end small mt-2 mb-0">
                     New user?{" "}
-                    <button type="button" className="btn btn-link p-0 align-baseline signup-link" onClick={() => console.log("Sign up clicked")}>
+                    <button type="button" className="btn btn-link p-0 align-baseline signup-link" onClick={onSwitchToSignup}>
                         Sign Up
                     </button>
                 </p>

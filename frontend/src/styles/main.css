@@ -13,3 +13,17 @@ body {
     --bs-pagination-active-border-color: #e37c49;
     --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.4);
 }
+
+/* No orange glow left over after a mouse click; keyboard focus still shows it */
+.pager .page-link:focus:not(:focus-visible) {
+    box-shadow: none;
+}
+
+/* Prev/Next keep their normal look on hover, click and focus; Bootstrap greys them out when disabled */
+.pager .step {
+    --bs-pagination-hover-color: var(--bs-pagination-color);
+    --bs-pagination-hover-bg: var(--bs-pagination-bg);
+    --bs-pagination-hover-border-color: var(--bs-pagination-border-color);
+    --bs-pagination-focus-color: var(--bs-pagination-color);
+    --bs-pagination-focus-bg: var(--bs-pagination-bg);
+}

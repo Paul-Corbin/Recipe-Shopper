@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {Signin} from "./Signin.tsx";
+import {Signup} from "./Signup.tsx";
 
 type MenuItemProps = {
     icon: string;
@@ -25,8 +26,8 @@ function MenuItem({icon, label, onClick}: MenuItemProps) {
 }
 
 const Menu = () => {
-    // Sign-in panel starts hidden; toggled from the side menu
-    const [showSignin, setShowSignin] = useState(false);
+    // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
+    const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
 
     return (
         <>
@@ -58,12 +59,13 @@ const Menu = () => {
                         <MenuItem icon="bi bi-person-fill" label="Account" onClick={() => console.log("Account clicked")}/>
                         <MenuItem icon="bi bi-star-fill" label="Favorites" onClick={() => console.log("Favorites clicked")}/>
                         <MenuItem icon="bi bi-list-task" label="Lists" onClick={() => console.log("Lists clicked")}/>
-                        <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setShowSignin(!showSignin)}/>
+                        <MenuItem icon="bi bi-door-open-fill" label="Sign in" onClick={() => setAuthView(authView ? null : "signin")}/>
                     </ul>
                 </div>
             </div>
 
-            {showSignin && <Signin/>}
+            {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onClose={() => setAuthView(null)}/>}
+            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onClose={() => setAuthView(null)}/>}
         </>
     )
 }
