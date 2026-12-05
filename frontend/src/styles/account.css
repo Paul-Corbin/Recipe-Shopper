@@ -1,0 +1,37 @@
+/* White panel: 50px in from each side, full height below the 36px top bar */
+.account-page {
+    background: linear-gradient(rgb(255, 255, 255), rgb(230, 230, 230) 100%  );
+    color: #212529;
+    width: calc(100% - 100px);
+    max-width: calc(100% - 32px);
+    min-height: calc(100vh - 36px - 0px);
+    margin: auto;
+}
+
+/* Empty space above and below the details in a 2:3 ratio, so they sit about 60% of the
+   way up the panel instead of in the exact middle */
+.account-page::before {
+    content: "";
+    flex: 2;
+}
+.account-page::after {
+    content: "";
+    flex: 3;
+}
+
+/* Account details column, kept narrow and centered in the panel */
+.account {
+    max-width: 420px;
+}
+
+/* Account buttons in the app's orange */
+.account .account-button {
+    background-image: linear-gradient(to right, #e37c49, #e69c64);
+    color: #ffffff;
+    font-weight: bold;
+}
+.account .account-button:hover,
+.account .account-button:active {
+    color: #ffffff;
+    opacity: 0.9;
+}
