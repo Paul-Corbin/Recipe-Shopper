@@ -1,5 +1,7 @@
+/* Dimmed full-screen layer; above recipes, below top bar (1030) and side menu (1045) */
 .signin {
     position: fixed;
+    z-index: 1025;
     display:flex;
     top:36px;
     height: calc(100% - 36px);
@@ -8,6 +10,7 @@
     align-items: center;
     justify-content: center;
 }
+/* Sign-in panel */
 .signin .wrapper {
     background-color: #e6e6e6;
     height: 90%;
