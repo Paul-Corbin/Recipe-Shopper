@@ -60,7 +60,7 @@ body {
     max-width: 400px;
 }
 
-/* On narrow screens a lists search box would run under the New List button in the top right corner (My Lists),
+/* On narrow screens a lists search box would run under the New List button in the top right corner (signed in),
    so it moves left and leaves room for the button */
 @media (max-width: 767.98px) {
     .beside-new-list {

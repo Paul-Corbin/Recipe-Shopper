@@ -6,15 +6,18 @@ type ListSectionProps = {
     id: string;
     title: string;
     recipes: Recipe[];
-    // Both given on My Lists, where you can flip a list between private and public;
-    // left out on Discover Lists, which hides the button
+    // Your own list: give these for the Private/Public button
     isPrivate?: boolean;
     onTogglePrivate?: () => void;
+    // Someone else's list: give these for the Save/Remove button instead
+    isSaved?: boolean;
+    onToggleSaved?: () => void;
 };
 
-// One list on My Lists or Discover Lists: a Private/Public button (My Lists only), then the bold title,
-// with a light underline; a single centered row of fixed-width cards, and a matching light line underneath
-const ListSection = ({id, title, recipes, isPrivate = false, onTogglePrivate}: ListSectionProps) => {
+// One list on My Lists or Discover Lists: a Private/Public button (your lists) or Save/Remove button (other people's),
+// then the bold title, with a light underline; a single centered row of fixed-width cards, and a matching light line underneath.
+// Signed out, neither button is given, so the title stands alone.
+const ListSection = ({id, title, recipes, isPrivate = false, onTogglePrivate, isSaved = false, onToggleSaved}: ListSectionProps) => {
     const navigate = useNavigate();
 
     return (
@@ -26,6 +29,14 @@ const ListSection = ({id, title, recipes, isPrivate = false, onTogglePrivate}: L
                             onClick={onTogglePrivate}
                             aria-label={`${title} is ${isPrivate ? "private" : "public"}; click to make it ${isPrivate ? "public" : "private"}`}>
                         <i className={`bi ${isPrivate ? "bi-lock-fill" : "bi-globe2"} me-1`}/>{isPrivate ? "Private" : "Public"}
+                    </button>
+                )}
+                {/* Save adds the list to My Lists; Remove takes it off again */}
+                {onToggleSaved && (
+                    <button type="button" className={`btn btn-sm privacy-button flex-shrink-0${isSaved ? "" : " is-public"}`}
+                            onClick={onToggleSaved}
+                            aria-label={isSaved ? `Remove ${title} from My Lists` : `Save ${title} to My Lists`}>
+                        <i className={`bi ${isSaved ? "bi-bookmark-dash" : "bi-bookmark-plus-fill"} me-1`}/>{isSaved ? "Remove" : "Save"}
                     </button>
                 )}
                 <h2 className="fw-bold text-white mb-0 text-truncate">{title}</h2>

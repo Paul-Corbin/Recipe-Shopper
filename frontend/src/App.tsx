@@ -64,16 +64,34 @@ function App() {
     setLists(current => current.map(list => list.id === listId ? {...list, private: !list.private} : list));
   }
 
+  // Other users' lists the signed-in user saved (stand-in until the backend is ready; changes are gone after a reload)
+  const [savedListIds, setSavedListIds] = useState<string[]>(sampleUser.savedListIds);
+
+  // Save someone else's list to My Lists, or remove it again
+  function toggleSaved(listId: string) {
+    setSavedListIds(current => current.includes(listId) ? current.filter(id => id !== listId) : [...current, listId]);
+  }
+
   // My Recipes: the recipes the signed-in user added
   const myRecipes = recipes.filter(recipe => recipe.userId === sampleUser.id);
 
   // My Lists: the signed-in user's own lists. Discover Lists: every public list, from anyone.
   // (My Lists also shows other users' lists you saved, as long as they're still public)
   const myLists = lists.filter(list => list.userId === sampleUser.id
-      || (sampleUser.savedListIds.includes(list.id) && !list.private));
+      || (savedListIds.includes(list.id) && !list.private));
   const publicLists = lists.filter(list => !list.private);
   // Lists whose own page you can open: public ones, plus your own private ones when signed in
   const openableLists = signedIn ? lists.filter(list => !list.private || list.userId === sampleUser.id) : publicLists;
+
+  // My Lists and Discover Lists are the same page, only filled with different lists (like the two recipe pages).
+  // Signed in, it has the New List button, Private/Public buttons on your own lists and Save/Remove buttons
+  // on other people's; signed out, none of them. The key gives each its own search and page number when switching.
+  function listsPage(key: string, pageLists: RecipeCollection[]) {
+    return <ListsPage key={key} lists={pageLists} savedListIds={savedListIds}
+                      onTogglePrivate={signedIn ? togglePrivate : undefined}
+                      onToggleSaved={signedIn ? toggleSaved : undefined}
+                      onAddList={signedIn ? addList : undefined}/>;
+  }
 
   return (
     <BrowserRouter>
@@ -85,17 +103,10 @@ function App() {
                 <Route index element={<RecipePage key="discover-recipes" recipes={recipes}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}><Account/></RequireSignIn>}/>
-                {/* My Lists and Discover Lists are the same page with different lists, like the two recipe pages */}
-                <Route path="lists" element={<RequireSignIn signedIn={signedIn}>
-                    <ListsPage key="my-lists" lists={myLists} emptyMessage="You don't have any lists yet."
-                               onTogglePrivate={togglePrivate} onAddList={addList}/>
-                </RequireSignIn>}/>
+                <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>
                 <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage key="my-recipes" recipes={myRecipes}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
-                <Route path="discover-lists" element={
-                    <ListsPage key="discover-lists" lists={publicLists} emptyMessage="No public lists yet."
-                               onTogglePrivate={signedIn ? togglePrivate : undefined}/>
-                }/>
+                <Route path="discover-lists" element={listsPage("discover-lists", publicLists)}/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
                 <Route path="lists/:listId" element={<ListPage lists={openableLists}/>}/>
                 <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>

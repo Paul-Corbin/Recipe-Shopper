@@ -5,6 +5,6 @@ export const sampleUser = {
     username: "paul",
     email: "paul@example.com",
     password: "password123",
-    // Other users' public lists this user saved; they show on My Lists without a Public/Private button
+    // Other users' public lists this user saved; they show on My Lists with a Remove button instead of Public/Private
     savedListIds: ["16", "17", "21"],
 };
