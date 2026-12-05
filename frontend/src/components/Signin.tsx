@@ -1,10 +1,54 @@
+import {useState, type FormEvent} from 'react'
 import '../styles/signin.css'
-export const Signin = () => {
-    return (
-        <div className="signin">
-            <div className="wrapper">
 
-            </div>
+export const Signin = () => {
+    // Form fields and the sign-in error message (empty = no error)
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+    const [error, setError] = useState("");
+
+    // Check fields, then sign in (stand-in until the backend is ready)
+    function onSubmit(e: FormEvent) {
+        e.preventDefault();
+        if (!username || !password) {
+            setError("Please enter your username and password.");
+            return;
+        }
+        setError("");
+        console.log("Sign in:", username);
+    }
+
+    return (
+        // Dimmed layer with the form centered on top
+        <div className="signin">
+            <form className="wrapper" onSubmit={onSubmit} noValidate>
+                <h2 className="fw-bold text-center mb-4">Welcome Back</h2>
+
+                {/* Username with forgot link */}
+                <div className="mb-3">
+                    <label htmlFor="signin-username" className="form-label">Username</label>
+                    <input id="signin-username" className="form-control" autoComplete="username"
+                           value={username} onChange={e => setUsername(e.target.value)}/>
+                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => console.log("Forgot username clicked")}>
+                        Forgot username?
+                    </button>
+                </div>
+
+                {/* Password with forgot link */}
+                <div className="mb-3">
+                    <label htmlFor="signin-password" className="form-label">Password</label>
+                    <input id="signin-password" type="password" className="form-control" autoComplete="current-password"
+                           value={password} onChange={e => setPassword(e.target.value)}/>
+                    <button type="button" className="btn btn-link p-0 forgot" onClick={() => console.log("Forgot password clicked")}>
+                        Forgot password?
+                    </button>
+                </div>
+
+                {/* Red error text, only shown when sign-in has a problem */}
+                {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
+
+                <button type="submit" className="btn signin-button w-100">Sign in</button>
+            </form>
         </div>
     )
 }
