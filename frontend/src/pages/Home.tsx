@@ -4,13 +4,13 @@ import Pager from '../components/Pager.tsx'
 import type {Recipe} from '../components/Recipe.ts'
 import {sampleRecipes} from '../data/sampleRecipes.ts'
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 18;
 
 const Home = () => {
     // Stand-in for API call
     const recipes: Recipe[] = sampleRecipes;
 
-    // Current page and the 20 recipes shown on it
+    // Current page and the recipes shown on it
     const [page, setPage] = useState(1);
     const pageCount = Math.ceil(recipes.length / PAGE_SIZE);
     const pageRecipes = recipes.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
