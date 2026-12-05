@@ -39,7 +39,9 @@ const RecipePage = ({recipes}: { recipes: Recipe[] }) => {
                        value={search} onChange={e => changeSearch(e.target.value)}/>
             </div>
 
-            {matches.length === 0
+            {recipes.length === 0
+                ? <p className="text-center text-white-50">No recipes here yet.</p>
+                : matches.length === 0
                 ? <p className="text-center text-white-50">No recipes match "{search.trim()}".</p>
                 : <RecipeList recipes={pageRecipes} />}
             <Pager page={page} pageCount={pageCount} onChange={changePage} />

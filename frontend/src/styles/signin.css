@@ -36,6 +36,16 @@
     color: #e37c49;
 }
 
+/* "Keep me signed in" checkbox in the app's orange when ticked */
+.signin .keep-signed-in:checked {
+    background-color: #e37c49;
+    border-color: #e37c49;
+}
+.signin .keep-signed-in:focus {
+    border-color: #e69c64;
+    box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.3);
+}
+
 /* Sign in button in the app's orange */
 .signin .signin-button {
     background-image: linear-gradient(to right, #e37c49, #e69c64);

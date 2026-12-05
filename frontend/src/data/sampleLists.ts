@@ -1,5 +1,6 @@
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
 import {longNameRecipes, sampleRecipes} from './sampleRecipes.ts'
+import {sampleUser} from './sampleUser.ts'
 
 // Names for the 15 pretend lists
 const listNames = [
@@ -19,8 +20,9 @@ function seededRandom(seed: number) {
 }
 const random = seededRandom(42);
 
-// 15 dummy lists, each a random pick of 6-20 sample recipes (stand-in for API call);
-// Paul's Favorites also starts with the long-named recipes so they show on the Lists page
+// 15 dummy lists owned by the sample user, each a random pick of 6-20 sample recipes (stand-in for API call);
+// Paul's Favorites also starts with the long-named recipes so they show on the Lists page.
+// Favorites and every third list start private; the rest start public.
 export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
     const size = 6 + Math.floor(random() * 15);
     const shuffled = [...sampleRecipes].sort(() => random() - 0.5);
@@ -29,6 +31,8 @@ export const sampleLists: RecipeCollection[] = listNames.map((name, i) => {
     return {
         id: String(i + 1),
         name,
+        userId: sampleUser.id,
+        private: isFavorites || i % 3 === 0,
         isFavorites,
         // Long-named recipes up front, without repeating any the random pick already has
         recipes: isFavorites

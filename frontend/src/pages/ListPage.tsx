@@ -1,13 +1,13 @@
 import {useParams} from 'react-router-dom'
 import RecipePage from './RecipePage.tsx'
-import {sampleLists} from '../data/sampleLists.ts'
+import type {RecipeCollection} from '../components/RecipeCollection.ts'
 
 // One recipe list's full page (opened by "See More"); same layout as Home
-const ListPage = () => {
+const ListPage = ({lists}: { lists: RecipeCollection[] }) => {
     const {listId} = useParams();
 
     // Stand-in for API call
-    const list = sampleLists.find(l => l.id === listId);
+    const list = lists.find(l => l.id === listId);
 
     if (!list) {
         return (

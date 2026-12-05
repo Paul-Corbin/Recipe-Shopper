@@ -2,7 +2,7 @@ import {useEffect, useState} from "react";
 import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
-import {sampleLists} from "../data/sampleLists.ts";
+import type {RecipeCollection} from "./RecipeCollection.ts";
 
 type MenuItemProps = {
     icon: string;
@@ -37,15 +37,19 @@ const PAGE_TITLES: Record<string, string> = {
 type MenuProps = {
     // Signed-in state lives in App so the page guards can use it too
     signedIn: boolean;
-    setSignedIn: (signedIn: boolean) => void;
+    // keepSignedIn = "Keep me signed in" was ticked
+    onSignIn: (keepSignedIn: boolean) => void;
+    onSignOut: () => void;
+    // All recipe lists, for showing a list's name as the side menu title
+    lists: RecipeCollection[];
 };
 
-const Menu = ({signedIn, setSignedIn}: MenuProps) => {
+const Menu = ({signedIn, onSignIn, onSignOut, lists}: MenuProps) => {
     const navigate = useNavigate();
     const {pathname} = useLocation();
-    // On a list's page, look up its name (stand-in for API call)
+    // On a list's page, look up its name
     const listId = matchPath("/lists/:listId", pathname)?.params.listId;
-    const listName = sampleLists.find(list => list.id === listId)?.name;
+    const listName = lists.find(list => list.id === listId)?.name;
     const title = listName ?? PAGE_TITLES[pathname] ?? "Menu";
 
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
@@ -60,15 +64,15 @@ const Menu = ({signedIn, setSignedIn}: MenuProps) => {
     }, [popupMessage]);
 
     // Sign-in/sign-up succeeded: close the panel, unlock the rest of the menu, and say so
-    function signIn() {
-        setSignedIn(true);
+    function signIn(keepSignedIn: boolean) {
+        onSignIn(keepSignedIn);
         setAuthView(null);
         setPopupMessage("Signed in!");
     }
 
     // Sign out and go Home, since Account and Lists need a signed-in user, and say so
     function signOut() {
-        setSignedIn(false);
+        onSignOut();
         navigate("/");
         setPopupMessage("Signed out!");
     }
@@ -118,7 +122,8 @@ const Menu = ({signedIn, setSignedIn}: MenuProps) => {
             </div>
 
             {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
-            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
+            {/* Sign up has no "Keep me signed in" box, so a new account isn't remembered across reloads */}
+            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={() => signIn(false)} onClose={() => setAuthView(null)}/>}
 
             {/* key restarts the fade-in when the message changes */}
             {popupMessage && (

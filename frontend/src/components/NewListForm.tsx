@@ -2,18 +2,20 @@ import {useState, type FormEvent} from 'react'
 import '../styles/signin.css'
 
 type NewListFormProps = {
+    // Adds the new list
+    onCreate: (name: string, isPrivate: boolean) => void;
     // Closes the form
     onClose: () => void;
 };
 
 // Pop-up form for starting a new recipe list; uses the same panel styles as Signin (signin.css)
-export const NewListForm = ({onClose}: NewListFormProps) => {
+export const NewListForm = ({onCreate, onClose}: NewListFormProps) => {
     // Form fields and the error message (empty = no error)
     const [name, setName] = useState("");
     const [visibility, setVisibility] = useState<"private" | "public">("private");
     const [error, setError] = useState("");
 
-    // Check the name, then create the list (stand-in until the backend is ready)
+    // Check the name, then add the list and close the form
     function onSubmit(e: FormEvent) {
         e.preventDefault();
         if (!name.trim()) {
@@ -21,7 +23,7 @@ export const NewListForm = ({onClose}: NewListFormProps) => {
             return;
         }
         setError("");
-        console.log("New list:", name.trim(), visibility);
+        onCreate(name.trim(), visibility === "private");
         onClose();
     }
 

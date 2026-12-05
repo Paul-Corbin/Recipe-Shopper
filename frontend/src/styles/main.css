@@ -40,6 +40,21 @@ body {
     opacity: 0.9;
 }
 
+/* Private/Public button beside each list's title: outlined when private, orange when public */
+.privacy-button {
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.4);
+    font-weight: bold;
+}
+.privacy-button:hover {
+    color: #ffffff;
+    border-color: #e69c64;
+}
+.privacy-button.is-public {
+    background-image: linear-gradient(to right, #e37c49, #e69c64);
+    border-color: transparent;
+}
+
 /* Recipe title search box above Home and list pages */
 .recipe-search {
     max-width: 400px;

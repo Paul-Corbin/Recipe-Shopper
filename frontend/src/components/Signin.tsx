@@ -5,8 +5,8 @@ import '../styles/signin.css'
 type SigninProps = {
     // Switches to the sign-up panel
     onSwitchToSignup: () => void;
-    // Called once the sign-in succeeds
-    onSignedIn: () => void;
+    // Called once the sign-in succeeds, with whether "Keep me signed in" is ticked
+    onSignedIn: (keepSignedIn: boolean) => void;
     // Closes the panel
     onClose: () => void;
 };
@@ -93,6 +93,7 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
     // Form fields and the sign-in error message (empty = no error)
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
+    const [keepSignedIn, setKeepSignedIn] = useState(false);
     const [error, setError] = useState("");
 
     // Sign in only if the username and password match the sample user (stand-in until the backend is ready)
@@ -104,7 +105,7 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
         }
         setError("");
         console.log("Sign in:", username);
-        onSignedIn();
+        onSignedIn(keepSignedIn);
     }
 
     // Forgot username asks for the email; forgot password asks for the username
@@ -155,6 +156,13 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
                     <button type="button" className="btn btn-link p-0 forgot" onClick={() => setView("forgotPassword")}>
                         Forgot password?
                     </button>
+                </div>
+
+                {/* Keep me signed in: stay signed in when the page reloads */}
+                <div className="form-check mb-3">
+                    <input id="signin-keep" type="checkbox" className="form-check-input keep-signed-in"
+                           checked={keepSignedIn} onChange={e => setKeepSignedIn(e.target.checked)}/>
+                    <label htmlFor="signin-keep" className="form-check-label">Keep me signed in</label>
                 </div>
 
                 {/* Red error text, only shown when sign-in has a problem */}
