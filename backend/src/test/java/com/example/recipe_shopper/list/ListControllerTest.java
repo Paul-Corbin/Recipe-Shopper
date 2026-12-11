@@ -56,6 +56,8 @@ class ListControllerTest {
 	private Long soups;
 	private Long secret;
 	private Long paulsWeeknight;
+	private Long soupId;
+	private Long stewId;
 
 	private MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request) throws Exception {
 		Cookie token = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
@@ -82,6 +84,8 @@ class ListControllerTest {
 		Recipe stew = new Recipe(anaUser, "Secret Stew");
 		stew.setPrivate(true);
 		recipes.save(stew);
+		soupId = soup.getId();
+		stewId = stew.getId();
 
 		RecipeList soupsList = new RecipeList(anaUser, "Soups");
 		soupsList.setPrivate(false);
@@ -192,6 +196,52 @@ class ListControllerTest {
 		mvc.perform(json(patch("/api/lists/" + paulsWeeknight), "{\"isPrivate\":false}").session(paul))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.isPrivate").value(false));
+	}
+
+	@Test
+	void addAndRemoveRecipesInYourOwnLists() throws Exception {
+		String weeknightRecipe = "/api/lists/" + paulsWeeknight + "/recipes/" + soupId;
+		mvc.perform(get("/api/lists/mine/for-recipe/" + soupId).session(paul))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[*].name").value(contains("Paul's Favorites", "Weeknight")))
+				.andExpect(jsonPath("$[*].containsRecipe").value(contains(false, false)));
+
+		mvc.perform(withCsrf(put(weeknightRecipe)).session(paul)).andExpect(status().isNoContent());
+		mvc.perform(withCsrf(put(weeknightRecipe)).session(paul)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/lists/mine/for-recipe/" + soupId).session(paul))
+				.andExpect(jsonPath("$[*].containsRecipe").value(contains(false, true)));
+		mvc.perform(get("/api/lists/" + paulsWeeknight + "/recipes").session(paul))
+				.andExpect(jsonPath("$.items[*].name").value(contains("Lentil Soup")));
+
+		mvc.perform(withCsrf(delete(weeknightRecipe)).session(paul)).andExpect(status().isNoContent());
+		mvc.perform(withCsrf(delete(weeknightRecipe)).session(paul)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/lists/" + paulsWeeknight + "/recipes").session(paul))
+				.andExpect(jsonPath("$.items", hasSize(0)));
+		assertThat(recipes.findById(soupId)).isPresent();
+	}
+
+	@Test
+	void onlyYourOwnListsAndRecipesYouCanSee() throws Exception {
+		// Someone else's list
+		mvc.perform(withCsrf(put("/api/lists/" + soups + "/recipes/" + soupId)).session(paul))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("Only the list's owner can change that..."));
+		mvc.perform(withCsrf(delete("/api/lists/" + soups + "/recipes/" + soupId)).session(paul))
+				.andExpect(status().isForbidden());
+		// Ana's private stew can't go in Paul's list, and has no checklist for him
+		mvc.perform(withCsrf(put("/api/lists/" + paulsWeeknight + "/recipes/" + stewId)).session(paul))
+				.andExpect(status().isNotFound())
+				.andExpect(jsonPath("$.message").value("That recipe doesn't exist..."));
+		mvc.perform(get("/api/lists/mine/for-recipe/" + stewId).session(paul)).andExpect(status().isNotFound());
+		// Hidden lists (My Recipes) have their own buttons
+		Long anasMyRecipes = lists.findByOwnerIdAndKind(
+				users.findByUsername("ana").orElseThrow().getId(), ListKind.MY_RECIPES).orElseThrow().getId();
+		mvc.perform(withCsrf(put("/api/lists/" + anasMyRecipes + "/recipes/" + stewId)).session(ana))
+				.andExpect(status().isNotFound());
+		// Signed out
+		mvc.perform(get("/api/lists/mine/for-recipe/" + soupId)).andExpect(status().isUnauthorized());
+		mvc.perform(withCsrf(put("/api/lists/" + paulsWeeknight + "/recipes/" + soupId)))
+				.andExpect(status().isUnauthorized());
 	}
 
 	@Test

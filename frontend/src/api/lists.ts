@@ -76,3 +76,23 @@ export async function setListPrivate(listId: string, isPrivate: boolean): Promis
 export function setListSaved(listId: string, saved: boolean): Promise<void> {
     return apiRequest<void>(`${listPath(listId)}/saved`, {method: saved ? "PUT" : "DELETE"});
 }
+
+// One of your own lists in a recipe's "Add to List" checklist, and whether the recipe is in it
+export interface ListChoice {
+    id: number;
+    name: string;
+    isPrivate: boolean;
+    isFavorites: boolean;
+    containsRecipe: boolean;
+}
+
+// All your own lists (Favorites first, then A to Z), each saying whether this recipe is in it
+export function fetchListChoices(recipeId: string): Promise<ListChoice[]> {
+    return apiRequest<ListChoice[]>(`/lists/mine/for-recipe/${encodeURIComponent(recipeId)}`);
+}
+
+// Put a recipe in one of your lists, or take it out (the recipe itself stays)
+export function setRecipeInList(listId: number, recipeId: string, inList: boolean): Promise<void> {
+    return apiRequest<void>(`/lists/${listId}/recipes/${encodeURIComponent(recipeId)}`,
+        {method: inList ? "PUT" : "DELETE"});
+}

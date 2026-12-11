@@ -2,6 +2,7 @@ package com.example.recipe_shopper.list;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,4 +44,10 @@ public interface RecipeListRepository extends JpaRepository<RecipeList, Long> {
 			           and l in (select saved from User u join u.savedLists saved where u.id = :userId)))
 			  and lower(l.name) like lower(concat('%', :search, '%'))""")
 	Page<RecipeList> findMine(@Param("userId") Long userId, @Param("search") String search, Pageable pageable);
+
+	/** Which of the user's own ordinary lists hold this recipe. */
+	@Query("""
+			select l.id from RecipeList l join l.recipes r
+			where l.owner.id = :ownerId and l.kind is null and r.id = :recipeId""")
+	Set<Long> findOwnListIdsContaining(@Param("ownerId") Long ownerId, @Param("recipeId") Long recipeId);
 }

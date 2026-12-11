@@ -4,6 +4,7 @@ import type {Recipe} from './Recipe.ts'
 import type {CurrentUser} from '../api/auth.ts'
 import {addToMyRecipes, removeFromMyRecipes, setRecipePrivate} from '../api/recipes.ts'
 import ListActionButton from './ListActionButton.tsx'
+import ListChecklist from './ListChecklist.tsx'
 import '../styles/signin.css'
 import '../styles/recipe-preview.css'
 
@@ -11,19 +12,22 @@ type RecipePreviewProps = {
     recipe: Recipe;
     // The signed-in user (null = signed out): decides which buttons show
     user: CurrentUser | null;
-    // Called with the recipe after a change is saved (My Recipes or Public/Private)
+    // Called with the recipe after a change is saved (My Recipes, Public/Private or a list)
     onChange: (recipe: Recipe) => void;
     onClose: () => void;
 };
 
 // Large preview of a recipe over a dimmed page (like the sign-in panel): picture, name, description and times,
-// with Add to (or Remove from) My Recipes, View Recipe, and Public/Private when it's your own recipe.
+// with Add to (or Remove from) My Recipes, Add to List (a checklist of your lists), View Recipe,
+// and Public/Private when it's your own recipe.
 // Closes with the X, Escape, or a click on the dimmed area.
 const RecipePreview = ({recipe, user, onChange, onClose}: RecipePreviewProps) => {
     const navigate = useNavigate();
     // True while the backend is saving, so buttons can't be pressed twice
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
+    // The Add to List checklist starts hidden; opened by its button
+    const [showLists, setShowLists] = useState(false);
     const isOwn = user !== null && recipe.userId === String(user.id);
 
     // Escape closes the preview
@@ -93,12 +97,20 @@ const RecipePreview = ({recipe, user, onChange, onClose}: RecipePreviewProps) =>
                                   <i className={`bi ${recipe.inMyRecipes ? "bi-dash-circle" : "bi-plus-circle-fill"} me-2`}/>
                                   {recipe.inMyRecipes ? "Remove from My Recipes" : "Add to My Recipes"}
                               </button>
-                            : <p className="small text-secondary w-100 mb-1">Sign in to add this to My Recipes.</p>}
+                            : <p className="small text-secondary w-100 mb-1">Sign in to add this to My Recipes or your lists.</p>}
+                        {user && (
+                            <button type="button" className={`btn preview-button flex-grow-1${showLists ? "" : " outline"}`}
+                                    aria-expanded={showLists} onClick={() => setShowLists(shown => !shown)}>
+                                <i className="bi bi-list-check me-2"/>Add to List
+                            </button>
+                        )}
                         <button type="button" className="btn preview-button outline flex-grow-1"
                                 onClick={() => navigate(`/recipes/${recipe.id}`)}>
                             <i className="bi bi-book me-2"/>View Recipe
                         </button>
                     </div>
+
+                    {user && showLists && <ListChecklist recipeId={recipe.id} onChange={() => onChange(recipe)}/>}
                 </div>
             </div>
         </div>

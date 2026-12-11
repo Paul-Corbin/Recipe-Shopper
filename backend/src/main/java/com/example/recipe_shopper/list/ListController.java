@@ -1,5 +1,8 @@
 package com.example.recipe_shopper.list;
 
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -174,6 +177,48 @@ public class ListController {
 		RecipeList list = ownList(listId, viewer);
 		list.setPrivate(body.isPrivate());
 		return summary(list, viewer, false);
+	}
+
+	/**
+	 * A recipe's "Add to List" checklist: all your own lists (favorites first,
+	 * then A to Z), each saying whether the recipe is in it. 404 if you can't
+	 * see the recipe.
+	 */
+	@GetMapping("/mine/for-recipe/{recipeId:\\d+}")
+	@Transactional(readOnly = true)
+	public List<ListChoice> choices(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long recipeId) {
+		visibleRecipe(recipeId, viewer);
+		Set<Long> containing = lists.findOwnListIdsContaining(viewer.id(), recipeId);
+		return lists.findByOwnerIdAndKindIsNullOrderByFavoritesDescNameAsc(viewer.id()).stream()
+				.map(list -> new ListChoice(list.getId(), list.getName(), list.isPrivate(), list.isFavorites(),
+						containing.contains(list.getId())))
+				.toList();
+	}
+
+	/** A recipe the viewer may see, or 404. */
+	private Recipe visibleRecipe(Long recipeId, UserPrincipal viewer) {
+		return recipes.findById(recipeId)
+				.filter(recipe -> recipe.isVisibleTo(viewer.id()))
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That recipe doesn't exist..."));
+	}
+
+	/** Put a recipe you can see into one of your lists; adding it twice changes nothing. */
+	@PutMapping("/{listId:\\d+}/recipes/{recipeId:\\d+}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void addRecipe(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long listId,
+			@PathVariable Long recipeId) {
+		RecipeList list = ownList(listId, viewer);
+		list.getRecipes().add(visibleRecipe(recipeId, viewer));
+	}
+
+	/** Take a recipe out of one of your lists (the recipe itself stays); taking out one that isn't there is fine. */
+	@DeleteMapping("/{listId:\\d+}/recipes/{recipeId:\\d+}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void removeRecipe(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long listId,
+			@PathVariable Long recipeId) {
+		ownList(listId, viewer).getRecipes().removeIf(recipe -> recipe.getId().equals(recipeId));
 	}
 
 	/** Save someone else's public list to My Lists; saving one twice changes nothing. */
