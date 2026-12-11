@@ -12,12 +12,14 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
+import com.example.recipe_shopper.TestDatabase;
 import com.example.recipe_shopper.user.User;
 import com.example.recipe_shopper.user.UserRepository;
 
@@ -32,11 +34,12 @@ class AccountControllerTest {
 
 	@Autowired private MockMvc mvc;
 	@Autowired private UserRepository users;
+	@Autowired private JdbcTemplate jdbc;
 	@Autowired private PasswordEncoder passwordEncoder;
 
 	@BeforeEach
 	void resetUsers() {
-		users.deleteAll();
+		TestDatabase.clear(jdbc);
 		users.save(new User("paul", "paul@example.com", passwordEncoder.encode("password123")));
 		users.save(new User("ana", "ana@example.com", passwordEncoder.encode("password123")));
 	}

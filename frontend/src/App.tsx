@@ -3,6 +3,7 @@ import {BrowserRouter, Navigate, Routes, Route} from 'react-router-dom';
 import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
 import RecipePage from "./pages/RecipePage";
+import DiscoverRecipes from "./pages/DiscoverRecipes";
 import Account from "./pages/Account";
 import ListsPage from "./pages/ListsPage";
 import ListPage from "./pages/ListPage";
@@ -35,11 +36,11 @@ function App() {
     setUser(null);
   }
 
-  // All recipes on Home: the samples plus any saved on the New Recipe page
-  // (stand-in until the backend is ready; saved recipes are gone after a page reload)
+  // My Recipes: the samples plus any saved on the New Recipe page (stand-in until My Recipes and
+  // New Recipe use the backend; saved recipes are gone after a page reload). Home loads from the backend.
   const [recipes, setRecipes] = useState<Recipe[]>(sampleRecipes);
 
-  // New recipes go first so they show at the top of Home
+  // New recipes go first so they show at the top of My Recipes
   function addRecipe(recipe: Recipe) {
     setRecipes(current => [recipe, ...current]);
   }
@@ -106,9 +107,8 @@ function App() {
         <Menu signedIn={signedIn} onSignIn={setUser} onSignOut={signOut} lists={openableLists}/>
         <Routes>
             <Route path = "/">
-                {/* Home: the recipe page filled with sample data plus saved recipes (stand-in for API call) */}
-                {/* (The key on shared pages gives each its own search and page number when switching between them) */}
-                <Route index element={<RecipePage key="discover-recipes" recipes={recipes}/>}/>
+                {/* Home: every recipe, 18 at a time from the backend */}
+                <Route index element={<DiscoverRecipes/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>

@@ -48,6 +48,8 @@ public class SecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
 						.requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
+						// Discover Recipes is open to everyone
+						.requestMatchers(HttpMethod.GET, "/api/recipes", "/api/recipes/**").permitAll()
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
 				// Not signed in: answer 401 rather than a login page or a Basic-auth prompt
