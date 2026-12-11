@@ -3,6 +3,7 @@ import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
 import type {RecipeCollection} from "./RecipeCollection.ts";
+import type {CurrentUser} from "../api/auth.ts";
 
 type MenuItemProps = {
     icon: string;
@@ -40,9 +41,10 @@ const PAGE_TITLES: Record<string, string> = {
 type MenuProps = {
     // Signed-in state lives in App so the page guards can use it too
     signedIn: boolean;
-    // keepSignedIn = "Keep me signed in" was ticked
-    onSignIn: (keepSignedIn: boolean) => void;
-    onSignOut: () => void;
+    // Sign-in or sign-up succeeded, with the signed-in user
+    onSignIn: (user: CurrentUser) => void;
+    // Signs out with the backend; rejects if that fails
+    onSignOut: () => Promise<void>;
     // All recipe lists, for showing a list's name as the side menu title
     lists: RecipeCollection[];
 };
@@ -58,26 +60,33 @@ const Menu = ({signedIn, onSignIn, onSignOut, lists}: MenuProps) => {
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it
     const [authView, setAuthView] = useState<"signin" | "signup" | null>(null);
 
-    // Small pop-up message after signing in or out (null = hidden); hides itself after 2 seconds
-    const [popupMessage, setPopupMessage] = useState<string | null>(null);
+    // Small pop-up message after signing in or out (null = hidden); hides itself after 2 seconds.
+    // error = true shows a warning icon instead of the check mark
+    const [popup, setPopup] = useState<{message: string, error?: boolean} | null>(null);
+    const popupMessage = popup?.message ?? null;
     useEffect(() => {
         if (!popupMessage) return;
-        const timer = setTimeout(() => setPopupMessage(null), 2000);
+        const timer = setTimeout(() => setPopup(null), 2000);
         return () => clearTimeout(timer);
     }, [popupMessage]);
 
     // Sign-in/sign-up succeeded: close the panel, unlock the rest of the menu, and say so
-    function signIn(keepSignedIn: boolean) {
-        onSignIn(keepSignedIn);
+    function signIn(user: CurrentUser) {
+        onSignIn(user);
         setAuthView(null);
-        setPopupMessage("Signed in!");
+        setPopup({message: "Signed in!"});
     }
 
     // Sign out and go Home, since Account and Lists need a signed-in user, and say so
-    function signOut() {
-        onSignOut();
+    async function signOut() {
+        try {
+            await onSignOut();
+        } catch {
+            setPopup({message: "Couldn't sign out. Please try again...", error: true});
+            return;
+        }
         navigate("/");
-        setPopupMessage("Signed out!");
+        setPopup({message: "Signed out!"});
     }
 
     return (
@@ -127,13 +136,13 @@ const Menu = ({signedIn, onSignIn, onSignOut, lists}: MenuProps) => {
             </div>
 
             {authView === "signin" && <Signin onSwitchToSignup={() => setAuthView("signup")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
-            {/* Sign up has no "Keep me signed in" box, so a new account isn't remembered across reloads */}
-            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={() => signIn(false)} onClose={() => setAuthView(null)}/>}
+            {/* Sign up has no "Keep me signed in" box, so a new account stays signed in until the browser closes */}
+            {authView === "signup" && <Signup onSwitchToSignin={() => setAuthView("signin")} onSignedIn={signIn} onClose={() => setAuthView(null)}/>}
 
             {/* key restarts the fade-in when the message changes */}
             {popupMessage && (
                 <div key={popupMessage} className="success-popup" role="status">
-                    <i className="bi bi-check-circle-fill me-2"/>{popupMessage}
+                    <i className={`bi ${popup?.error ? "bi-exclamation-circle-fill" : "bi-check-circle-fill"} me-2`}/>{popupMessage}
                 </div>
             )}
         </>

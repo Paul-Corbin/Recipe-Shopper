@@ -1,11 +1,12 @@
 import {useState, type FormEvent} from 'react'
+import {signUp, type CurrentUser} from '../api/auth.ts'
 import '../styles/signin.css'
 
 type SignupProps = {
     // Switches back to the sign-in panel
     onSwitchToSignin: () => void;
-    // Called once the new account is made; signs the user in
-    onSignedIn: () => void;
+    // Called once the new account is made, with the new user (the backend signs them in)
+    onSignedIn: (user: CurrentUser) => void;
     // Closes the panel
     onClose: () => void;
 };
@@ -18,11 +19,14 @@ export const Signup = ({onSwitchToSignin, onSignedIn, onClose}: SignupProps) => 
     const [password, setPassword] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [error, setError] = useState("");
+    // True while waiting for the server, so the button can't be pressed twice
+    const [submitting, setSubmitting] = useState(false);
 
-    // Check fields, then register (stand-in until the backend is ready)
-    function onSubmit(e: FormEvent) {
+    // Check the fields here, then register with the backend; it checks the rest (username and email
+    // not taken, valid email, password 8 to 72 characters) and its message shows in red
+    async function onSubmit(e: FormEvent) {
         e.preventDefault();
-        if (!username || !email || !password || !confirmPassword) {
+        if (!username.trim() || !email.trim() || !password || !confirmPassword) {
             setError("Please fill in all fields...");
             return;
         }
@@ -31,8 +35,14 @@ export const Signup = ({onSwitchToSignin, onSignedIn, onClose}: SignupProps) => 
             return;
         }
         setError("");
-        console.log("Sign up:", username, email);
-        onSignedIn();
+        setSubmitting(true);
+        try {
+            const user = await signUp(username.trim(), email.trim(), password);
+            onSignedIn(user);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Couldn't sign up. Please try again...");
+            setSubmitting(false);
+        }
     }
 
     return (
@@ -70,7 +80,9 @@ export const Signup = ({onSwitchToSignin, onSignedIn, onClose}: SignupProps) => 
                 {/* Red error text, only shown when sign-up has a problem */}
                 {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
 
-                <button type="submit" className="btn signin-button w-100">Sign up</button>
+                <button type="submit" className="btn signin-button w-100" disabled={submitting}>
+                    {submitting ? "Signing up..." : "Sign up"}
+                </button>
 
                 {/* Sign in link, bottom right */}
                 <p className="text-end small mt-2 mb-0">

@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 import {BrowserRouter, Navigate, Routes, Route} from 'react-router-dom';
 import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
@@ -12,26 +12,27 @@ import {sampleLists} from "./data/sampleLists";
 import {sampleUser} from "./data/sampleUser";
 import type {Recipe} from "./components/Recipe.ts";
 import type {RecipeCollection} from "./components/RecipeCollection.ts";
-
-// Session storage key that remembers you're signed in across page reloads ("Keep me signed in")
-const SIGNED_IN_KEY = "recipe-shopper-signed-in";
+import {getCurrentUser, signOut as apiSignOut, type CurrentUser} from "./api/auth.ts";
 
 function App() {
-  // Signed-in state, shared by the side menu and the page guards (stand-in until the backend is ready).
-  // Starts signed in if "Keep me signed in" was ticked earlier in this tab.
-  const [signedIn, setSignedIn] = useState(() => sessionStorage.getItem(SIGNED_IN_KEY) === "true");
+  // The signed-in user (null = signed out), shared by the side menu and the page guards.
+  // The backend remembers sign-ins with cookies, so on load ask it who is signed in.
+  const [user, setUser] = useState<CurrentUser | null>(null);
+  // True until that first answer arrives, so pages that need a signed-in user don't send you Home on a reload
+  const [checkingSignIn, setCheckingSignIn] = useState(true);
+  const signedIn = user !== null;
 
-  // "Keep me signed in" ticked: remember it in this tab's session storage, so a page reload keeps
-  // you signed in (closing the tab forgets it). Not ticked: a reload signs you out.
-  function signIn(keepSignedIn: boolean) {
-    setSignedIn(true);
-    if (keepSignedIn) sessionStorage.setItem(SIGNED_IN_KEY, "true");
-    else sessionStorage.removeItem(SIGNED_IN_KEY);
-  }
+  useEffect(() => {
+    getCurrentUser()
+        .then(setUser)
+        // Backend unreachable: carry on signed out
+        .catch(() => setUser(null))
+        .finally(() => setCheckingSignIn(false));
+  }, []);
 
-  function signOut() {
-    setSignedIn(false);
-    sessionStorage.removeItem(SIGNED_IN_KEY);
+  async function signOut() {
+    await apiSignOut();
+    setUser(null);
   }
 
   // All recipes on Home: the samples plus any saved on the New Recipe page
@@ -97,16 +98,19 @@ function App() {
     return <ListsPage key={key} lists={pageLists} {...listActions} onAddList={signedIn ? addList : undefined}/>;
   }
 
+  // Show nothing until the backend says who is signed in (normally a moment)
+  if (checkingSignIn) return null;
+
   return (
     <BrowserRouter>
-        <Menu signedIn={signedIn} onSignIn={signIn} onSignOut={signOut} lists={openableLists}/>
+        <Menu signedIn={signedIn} onSignIn={setUser} onSignOut={signOut} lists={openableLists}/>
         <Routes>
             <Route path = "/">
                 {/* Home: the recipe page filled with sample data plus saved recipes (stand-in for API call) */}
                 {/* (The key on shared pages gives each its own search and page number when switching between them) */}
                 <Route index element={<RecipePage key="discover-recipes" recipes={recipes}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
-                <Route path="account" element={<RequireSignIn signedIn={signedIn}><Account/></RequireSignIn>}/>
+                <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user}/>}</RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>
                 <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage key="my-recipes" recipes={myRecipes}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}

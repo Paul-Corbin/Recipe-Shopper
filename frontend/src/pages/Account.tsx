@@ -1,5 +1,5 @@
 import {useState, type FormEvent} from 'react'
-import {sampleUser} from '../data/sampleUser.ts'
+import type {CurrentUser} from '../api/auth.ts'
 import {ChangePasswordForm} from '../components/ChangePasswordForm.tsx'
 import '../styles/account.css'
 
@@ -69,11 +69,16 @@ function checkEmail(email: string) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? "" : "Please enter a valid email...";
 }
 
+type AccountProps = {
+    // The signed-in user, from the backend
+    user: CurrentUser;
+};
+
 // Account page: current username and email, with buttons to change them or the password
-const Account = () => {
-    // Current details (stand-in for API call); Submit updates them here until the backend is ready
-    const [username, setUsername] = useState(sampleUser.username);
-    const [email, setEmail] = useState(sampleUser.email);
+const Account = ({user}: AccountProps) => {
+    // Current details from the backend; Submit only updates them here until the backend can save changes
+    const [username, setUsername] = useState(user.username);
+    const [email, setEmail] = useState(user.email);
     // Change Password form starts hidden; opened by the Change Password button
     const [showChangePassword, setShowChangePassword] = useState(false);
 

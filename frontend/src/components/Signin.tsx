@@ -1,12 +1,12 @@
 import {useState, type FormEvent} from 'react'
-import {sampleUser} from '../data/sampleUser.ts'
+import {signIn, type CurrentUser} from '../api/auth.ts'
 import '../styles/signin.css'
 
 type SigninProps = {
     // Switches to the sign-up panel
     onSwitchToSignup: () => void;
-    // Called once the sign-in succeeds, with whether "Keep me signed in" is ticked
-    onSignedIn: (keepSignedIn: boolean) => void;
+    // Called once the sign-in succeeds, with the signed-in user
+    onSignedIn: (user: CurrentUser) => void;
     // Closes the panel
     onClose: () => void;
 };
@@ -95,17 +95,25 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
     const [password, setPassword] = useState("");
     const [keepSignedIn, setKeepSignedIn] = useState(false);
     const [error, setError] = useState("");
+    // True while waiting for the server, so the button can't be pressed twice
+    const [submitting, setSubmitting] = useState(false);
 
-    // Sign in only if the username and password match the sample user (stand-in until the backend is ready)
-    function onSubmit(e: FormEvent) {
+    // Ask the backend to sign in; it answers "Incorrect username or password..." when they don't match
+    async function onSubmit(e: FormEvent) {
         e.preventDefault();
-        if (username.trim() !== sampleUser.username || password !== sampleUser.password) {
-            setError("Incorrect username or password...");
+        if (!username.trim() || !password) {
+            setError("Please enter your username and password...");
             return;
         }
         setError("");
-        console.log("Sign in:", username);
-        onSignedIn(keepSignedIn);
+        setSubmitting(true);
+        try {
+            const user = await signIn(username.trim(), password, keepSignedIn);
+            onSignedIn(user);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Couldn't sign in. Please try again...");
+            setSubmitting(false);
+        }
     }
 
     // Forgot username asks for the email; forgot password asks for the username
@@ -158,7 +166,8 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
                     </button>
                 </div>
 
-                {/* Keep me signed in: stay signed in when the page reloads */}
+                {/* Keep me signed in: stay signed in after the browser closes (for two weeks); without it,
+                    you stay signed in until the browser closes */}
                 <div className="form-check mb-3">
                     <input id="signin-keep" type="checkbox" className="form-check-input keep-signed-in"
                            checked={keepSignedIn} onChange={e => setKeepSignedIn(e.target.checked)}/>
@@ -168,7 +177,9 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
                 {/* Red error text, only shown when sign-in has a problem */}
                 {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
 
-                <button type="submit" className="btn signin-button w-100">Sign in</button>
+                <button type="submit" className="btn signin-button w-100" disabled={submitting}>
+                    {submitting ? "Signing in..." : "Sign in"}
+                </button>
 
                 {/* Sign up link, bottom right */}
                 <p className="text-end small mt-2 mb-0">

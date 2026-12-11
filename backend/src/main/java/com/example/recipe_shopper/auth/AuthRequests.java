@@ -1,0 +1,43 @@
+package com.example.recipe_shopper.auth;
+
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+/** Request and response bodies for {@link AuthController}. */
+public final class AuthRequests {
+
+	private AuthRequests() {
+	}
+
+	public record SignInRequest(
+			@NotBlank(message = "Please enter your username...") String username,
+			@NotBlank(message = "Please enter your password...") String password,
+			// Left out means no
+			Boolean keepSignedIn) {
+
+		public boolean keep() {
+			return Boolean.TRUE.equals(keepSignedIn);
+		}
+	}
+
+	public record SignUpRequest(
+			@NotBlank(message = "Please fill in all fields...")
+			@Size(min = 3, max = 50, message = "Usernames must be 3 to 50 characters...")
+			@Pattern(regexp = "[A-Za-z0-9._-]+", message = "Usernames can only use letters, numbers, dots, dashes and underscores...")
+			String username,
+			@NotBlank(message = "Please fill in all fields...")
+			@Email(message = "Please enter a valid email...")
+			@Size(max = 255, message = "That email is too long...")
+			String email,
+			@NotBlank(message = "Please fill in all fields...")
+			// BCrypt only uses the first 72 bytes of a password
+			@Size(min = 8, max = 72, message = "Passwords must be 8 to 72 characters...")
+			String password) {
+	}
+
+	/** The signed-in user, as the frontend sees it. */
+	public record CurrentUser(Long id, String username, String email) {
+	}
+}

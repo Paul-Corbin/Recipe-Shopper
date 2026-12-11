@@ -27,6 +27,8 @@ public class CorsConfig implements WebMvcConfigurer {
 				.allowedOrigins(allowedOrigins)
 				.allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
 				.allowedHeaders("*")
+				// Sign-in uses a session cookie, so browsers must send cookies cross-origin
+				.allowCredentials(true)
 				.maxAge(3600);
 	}
 }
