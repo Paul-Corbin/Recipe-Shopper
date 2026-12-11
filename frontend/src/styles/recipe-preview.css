@@ -122,3 +122,12 @@
     background-color: #dc3545;
     border-color: #dc3545;
 }
+
+/* Dark theme (dark-panel in signin.css): the X on the picture gets a dark circle, so the white X shows */
+.recipe-preview.dark-panel .close-button {
+    background-color: rgb(0 0 0 / 0.55);
+}
+/* The panel's 1px border sits outside the picture, so round the picture 1px less to meet it neatly */
+.recipe-preview.dark-panel .preview-image {
+    border-radius: 15px 15px 0 0;
+}

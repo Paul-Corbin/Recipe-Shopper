@@ -54,7 +54,7 @@ function ForgotPanel({title, label, inputId, inputType, autoComplete, validate, 
     }
 
     return (
-        <form className="wrapper auth-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
+        <form className="wrapper dark-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
             {/* X button, top right, closes the panel */}
             <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
             <h2 className="fw-bold text-center mb-4">{title}</h2>
@@ -141,7 +141,7 @@ export const Signin = ({onSwitchToSignup, onSignedIn, onClose}: SigninProps) => 
     return (
         // Dimmed layer with the form centered on top
         <div className="signin">
-            <form className="wrapper auth-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
+            <form className="wrapper dark-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
                 {/* X button, top right, closes the panel */}
                 <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
                 <h2 className="fw-bold text-center mb-4">Welcome Back</h2>

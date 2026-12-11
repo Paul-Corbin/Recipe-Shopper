@@ -87,7 +87,7 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
     return (
         // Dimmed layer; a click on it (not on the panel) closes the preview
         <div className="signin" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="wrapper recipe-preview" role="dialog" aria-modal="true" aria-labelledby="recipe-preview-title">
+            <div className="wrapper recipe-preview dark-panel" data-bs-theme="dark" role="dialog" aria-modal="true" aria-labelledby="recipe-preview-title">
                 <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
 
                 {recipe.img

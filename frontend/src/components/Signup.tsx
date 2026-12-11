@@ -48,7 +48,7 @@ export const Signup = ({onSwitchToSignin, onSignedIn, onClose}: SignupProps) => 
     return (
         // Dimmed layer with the form centered on top
         <div className="signin">
-            <form className="wrapper auth-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
+            <form className="wrapper dark-panel" data-bs-theme="dark" onSubmit={onSubmit} noValidate>
                 {/* X button, top right, closes the panel */}
                 <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
                 <h2 className="fw-bold text-center mb-4">Create Account</h2>
