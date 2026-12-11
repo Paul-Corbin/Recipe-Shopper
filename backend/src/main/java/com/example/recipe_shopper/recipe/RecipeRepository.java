@@ -23,6 +23,8 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 	/** Recipes a user made. */
 	Page<Recipe> findByOwnerId(Long ownerId, Pageable pageable);
 
+	boolean existsByOwnerId(Long ownerId);
+
 	/** All recipes the viewer may see whose name contains search (any case; "" for all). */
 	@Query("""
 			select r from Recipe r
