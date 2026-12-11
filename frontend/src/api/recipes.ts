@@ -99,3 +99,26 @@ export async function setRecipePrivate(recipeId: string, isPrivate: boolean): Pr
     return toRecipe(await apiRequest<RecipeSummary>(`/recipes/${encodeURIComponent(recipeId)}`,
         {method: "PATCH", body: {isPrivate}}));
 }
+
+// What New Recipe sends (CreateRecipeRequest in the backend); blank fields are null
+export interface NewRecipeInput {
+    name: string;
+    description: string | null;
+    prepMinutes: number | null;
+    cookMinutes: number | null;
+    servings: number | null;
+    ingredients: {amount: number | null, size: string, name: string, prep: string}[];
+    steps: string[];
+}
+
+// Pictures the backend accepts, and how big they can be
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+// Saves a new recipe (owned by the signed-in user, added to their My Recipes, public) with an optional picture
+export async function createRecipe(input: NewRecipeInput, image: File | null): Promise<Recipe> {
+    const form = new FormData();
+    form.append("recipe", new Blob([JSON.stringify(input)], {type: "application/json"}));
+    if (image) form.append("image", image);
+    return toRecipe(await apiRequest<RecipeSummary>("/recipes", {method: "POST", body: form}));
+}

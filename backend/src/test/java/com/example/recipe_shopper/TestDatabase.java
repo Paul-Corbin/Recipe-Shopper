@@ -11,7 +11,7 @@ public final class TestDatabase {
 
 	private static final String[] TABLES = {
 			"user_saved_lists", "recipe_list_recipes", "recipe_lists",
-			"recipe_ingredients", "recipe_steps", "recipes", "users"};
+			"recipe_images", "recipe_ingredients", "recipe_steps", "recipes", "users"};
 
 	private TestDatabase() {
 	}

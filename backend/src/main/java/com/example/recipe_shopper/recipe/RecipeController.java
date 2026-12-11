@@ -1,28 +1,39 @@
 package com.example.recipe_shopper.recipe;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.example.recipe_shopper.api.ApiException;
 import com.example.recipe_shopper.api.PageResponse;
 import com.example.recipe_shopper.auth.UserPrincipal;
+import com.example.recipe_shopper.recipe.RecipeRequests.CreateRecipeRequest;
+import com.example.recipe_shopper.recipe.RecipeRequests.IngredientRequest;
 import com.example.recipe_shopper.recipe.RecipeRequests.UpdateRecipeRequest;
+import com.example.recipe_shopper.user.UserRepository;
 
 import jakarta.validation.Valid;
 
@@ -41,11 +52,19 @@ public class RecipeController {
 	static final int DEFAULT_PAGE_SIZE = 18;
 	static final int MAX_PAGE_SIZE = 50;
 
+	/** Picture types accepted; not SVG, which can carry scripts. */
+	static final Set<String> IMAGE_TYPES = Set.of("image/jpeg", "image/png", "image/webp", "image/gif");
+
 	private final RecipeRepository recipes;
+	private final RecipeImageRepository images;
+	private final UserRepository users;
 	private final MyRecipes myRecipes;
 
-	public RecipeController(RecipeRepository recipes, MyRecipes myRecipes) {
+	public RecipeController(RecipeRepository recipes, RecipeImageRepository images, UserRepository users,
+			MyRecipes myRecipes) {
 		this.recipes = recipes;
+		this.images = images;
+		this.users = users;
 		this.myRecipes = myRecipes;
 	}
 
@@ -90,6 +109,63 @@ public class RecipeController {
 		Recipe recipe = visibleRecipe(recipeId, viewer);
 		Boolean inMine = viewer == null ? null : myRecipes.containing(viewer.id(), List.of(recipeId)).contains(recipeId);
 		return RecipeDetail.of(recipe, inMine);
+	}
+
+	/**
+	 * New Recipe: a multipart upload with the recipe as JSON in the "recipe" part
+	 * and an optional picture in the "image" part. The signed-in user owns it, it
+	 * goes in their My Recipes, and it starts public.
+	 */
+	@PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+	@ResponseStatus(HttpStatus.CREATED)
+	@Transactional
+	public RecipeSummary create(@AuthenticationPrincipal UserPrincipal principal,
+			@Valid @RequestPart("recipe") CreateRecipeRequest body,
+			@RequestPart(name = "image", required = false) MultipartFile image) throws IOException {
+		if (image != null && !image.isEmpty() && !IMAGE_TYPES.contains(image.getContentType())) {
+			throw new ApiException(HttpStatus.BAD_REQUEST, "Pictures must be JPEG, PNG, WebP or GIF...");
+		}
+
+		Recipe recipe = new Recipe(users.getReferenceById(principal.id()), body.name().trim());
+		recipe.setDescription(trimToNull(body.description()));
+		recipe.setPrepMinutes(body.prepMinutes());
+		recipe.setCookMinutes(body.cookMinutes());
+		recipe.setServings(body.servings());
+		if (body.ingredients() != null) {
+			for (IngredientRequest ingredient : body.ingredients()) {
+				recipe.getIngredients().add(new Ingredient(ingredient.amount(), trimToNull(ingredient.size()),
+						ingredient.name().trim(), trimToNull(ingredient.prep())));
+			}
+		}
+		if (body.steps() != null) {
+			body.steps().forEach(step -> recipe.getSteps().add(step.trim()));
+		}
+		recipes.saveAndFlush(recipe);
+
+		if (image != null && !image.isEmpty()) {
+			images.save(new RecipeImage(recipe, image.getContentType(), image.getBytes()));
+			recipe.setImageUrl("/api/recipes/" + recipe.getId() + "/image");
+		}
+		myRecipes.add(principal.id(), recipe.getId());
+		return RecipeSummary.of(recipe, true);
+	}
+
+	/** A recipe's picture; private recipes' pictures only for their owner. */
+	@GetMapping("/{recipeId:\\d+}/image")
+	@Transactional(readOnly = true)
+	public ResponseEntity<byte[]> image(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long recipeId) {
+		Recipe recipe = visibleRecipe(recipeId, viewer);
+		RecipeImage image = images.findById(recipe.getId())
+				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That recipe has no picture..."));
+		return ResponseEntity.ok()
+				.contentType(MediaType.parseMediaType(image.getContentType()))
+				// Pictures don't change once uploaded; private so shared caches never keep private recipes' ones
+				.cacheControl(CacheControl.maxAge(1, TimeUnit.DAYS).cachePrivate())
+				.body(image.getData());
+	}
+
+	private static String trimToNull(String text) {
+		return text == null || text.isBlank() ? null : text.trim();
 	}
 
 	/** Public/Private, for the recipe's owner only. */

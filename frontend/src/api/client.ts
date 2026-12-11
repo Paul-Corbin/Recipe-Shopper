@@ -30,14 +30,16 @@ async function csrfToken(): Promise<string | null> {
 
 type RequestOptions = {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
-    // Sent as JSON
+    // Sent as JSON, or as is when it's FormData (an upload with files)
     body?: unknown;
 };
 
 // Sends a request and returns the JSON reply (undefined for an empty one); throws ApiError when it fails
 export async function apiRequest<T>(path: string, {method = "GET", body}: RequestOptions = {}): Promise<T> {
     const headers: Record<string, string> = {Accept: "application/json"};
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    const isUpload = body instanceof FormData;
+    // FormData sets its own Content-Type (with the boundary between parts)
+    if (body !== undefined && !isUpload) headers["Content-Type"] = "application/json";
     if (method !== "GET") {
         const token = await csrfToken();
         if (token) headers[CSRF_HEADER] = token;
@@ -48,7 +50,7 @@ export async function apiRequest<T>(path: string, {method = "GET", body}: Reques
         response = await fetch(`/api${path}`, {
             method,
             headers,
-            body: body === undefined ? undefined : JSON.stringify(body),
+            body: body === undefined ? undefined : isUpload ? body : JSON.stringify(body),
             credentials: "include",
         });
     } catch {

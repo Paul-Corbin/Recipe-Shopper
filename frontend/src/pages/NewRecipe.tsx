@@ -1,7 +1,6 @@
 import {useEffect, useRef, useState, type ChangeEvent, type DragEvent, type FormEvent} from 'react'
 import {useNavigate} from 'react-router-dom'
-import type {Recipe} from '../components/Recipe.ts'
-import {sampleUser} from '../data/sampleUser.ts'
+import {createRecipe, IMAGE_TYPES, MAX_IMAGE_BYTES} from '../api/recipes.ts'
 import '../styles/new-recipe.css'
 
 // One ingredient row, e.g. 1 1/2 | cloves | garlic | minced
@@ -49,12 +48,7 @@ function growToFit(box: HTMLTextAreaElement) {
 // Number from a minutes/servings box; null when left blank
 const toNumber = (text: string) => text.trim() === "" ? null : Number(text);
 
-type NewRecipeProps = {
-    // Adds the saved recipe to the recipe list
-    onSave: (recipe: Recipe) => void;
-};
-
-const NewRecipe = ({onSave}: NewRecipeProps) => {
+const NewRecipe = () => {
     const navigate = useNavigate();
 
     // Text fields
@@ -76,6 +70,8 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
     const fileInput = useRef<HTMLInputElement>(null);
 
     const [error, setError] = useState("");
+    // True while the backend is saving, so Save can't be pressed twice
+    const [saving, setSaving] = useState(false);
 
     // Free the old preview link when the image changes or the page closes
     useEffect(() => {
@@ -83,9 +79,19 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
         return () => URL.revokeObjectURL(image.preview);
     }, [image]);
 
-    // Keep only image files, with a preview link for showing them
+    // Keep only pictures the backend accepts (JPEG, PNG, WebP or GIF, 5 MB at most), with a preview link for showing them
     function pickImage(file: File | undefined) {
-        if (file && file.type.startsWith("image/")) setImage({file, preview: URL.createObjectURL(file)});
+        if (!file) return;
+        if (!IMAGE_TYPES.includes(file.type)) {
+            setError("Pictures must be JPEG, PNG, WebP or GIF...");
+            return;
+        }
+        if (file.size > MAX_IMAGE_BYTES) {
+            setError("That picture is too big (5 MB at most)...");
+            return;
+        }
+        setError("");
+        setImage({file, preview: URL.createObjectURL(file)});
     }
 
     function onFileChosen(e: ChangeEvent<HTMLInputElement>) {
@@ -108,8 +114,9 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
         setSteps(rows => rows.map(row => row.id === id ? {...row, text} : row));
     }
 
-    // Save the recipe to the recipe list, then show it on Home (stand-in until the backend is ready)
-    function onSubmit(e: FormEvent) {
+    // Save the recipe with the backend, then show it on Home (newest first, so it's at the top).
+    // The backend checks the rest; its message shows in red if it refuses.
+    async function onSubmit(e: FormEvent) {
         e.preventDefault();
         if (!title.trim()) {
             setError("Please enter a recipe title...");
@@ -120,37 +127,28 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
             return;
         }
         setError("");
-
-        // Card footer: one line per time that was filled in, like the sample recipes
-        const prepMins = toNumber(prepTime);
-        const cookMins = toNumber(cookTime);
-        const footer = [
-            prepMins !== null ? `Prep time: ${prepMins} mins.` : "",
-            cookMins !== null ? `Cook time: ${cookMins} mins.` : "",
-        ].filter(Boolean).join("\n");
-
-        const recipe: Recipe = {
-            id: `new-${Date.now()}`,
-            name: title.trim(),
-            description: description.trim(),
-            footer,
-            // Its own image link, so it keeps working after this page closes and frees the preview
-            img: image ? URL.createObjectURL(image.file) : "",
-            // Made by the signed-in user, so it also shows on My Recipes
-            userId: sampleUser.id,
-            prepTime: prepMins,
-            cookTime: cookMins,
-            servings: toNumber(servings),
-            ingredients: ingredients.filter(i => i.name.trim()).map(({amount, size, name, prep}) => ({
-                amount: parseAmount(amount),
-                size: size.trim(),
-                name: name.trim(),
-                prep: prep.trim(),
-            })),
-            steps: steps.map(s => s.text.trim()).filter(Boolean),
-        };
-        onSave(recipe);
-        navigate("/");
+        setSaving(true);
+        try {
+            await createRecipe({
+                name: title.trim(),
+                description: description.trim() || null,
+                prepMinutes: toNumber(prepTime),
+                cookMinutes: toNumber(cookTime),
+                servings: toNumber(servings),
+                // Rows without an ingredient name are left out, like empty steps
+                ingredients: ingredients.filter(i => i.name.trim()).map(({amount, size, name, prep}) => ({
+                    amount: parseAmount(amount),
+                    size: size.trim(),
+                    name: name.trim(),
+                    prep: prep.trim(),
+                })),
+                steps: steps.map(s => s.text.trim()).filter(Boolean),
+            }, image?.file ?? null);
+            navigate("/");
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Couldn't save the recipe. Please try again...");
+            setSaving(false);
+        }
     }
 
     return (
@@ -185,7 +183,7 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
                                     <span className="small">Click or drop an image</span>
                                 </>}
                         </div>
-                        <input ref={fileInput} type="file" accept="image/*" className="d-none" onChange={onFileChosen}/>
+                        <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(",")} className="d-none" onChange={onFileChosen}/>
                         {image && (
                             <button type="button" className="btn btn-link btn-sm text-danger p-0 mt-1 d-block mx-auto" onClick={() => setImage(null)}>
                                 Remove image
@@ -269,7 +267,9 @@ const NewRecipe = ({onSave}: NewRecipeProps) => {
                 {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
 
                 <div className="text-end">
-                    <button type="submit" className="btn recipe-button px-4">Save Recipe</button>
+                    <button type="submit" className="btn recipe-button px-4" disabled={saving}>
+                        {saving ? "Saving..." : "Save Recipe"}
+                    </button>
                 </div>
             </form>
         </main>

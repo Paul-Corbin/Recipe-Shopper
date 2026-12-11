@@ -10,7 +10,6 @@ import ListPage from "./pages/ListPage";
 import NewRecipe from "./pages/NewRecipe";
 import {sampleLists} from "./data/sampleLists";
 import {sampleUser} from "./data/sampleUser";
-import type {Recipe} from "./components/Recipe.ts";
 import type {RecipeCollection} from "./components/RecipeCollection.ts";
 import {getCurrentUser, signOut as apiSignOut, type CurrentUser} from "./api/auth.ts";
 import {fetchMyRecipes, fetchRecipes} from "./api/recipes.ts";
@@ -34,11 +33,6 @@ function App() {
   async function signOut() {
     await apiSignOut();
     setUser(null);
-  }
-
-  // New Recipe doesn't save to the backend yet (the next step), so its recipes don't show on Home or My Recipes
-  function addRecipe(recipe: Recipe) {
-    console.log("New recipe (not saved yet):", recipe.name);
   }
 
   // All recipe lists: the samples plus any made with New List (stand-in until the backend is ready;
@@ -113,7 +107,7 @@ function App() {
                 <Route path="lists/:listId" element={<ListPage lists={openableLists} {...listActions}/>}/>
                 {/* A recipe's own page (View Recipe): open to everyone; private ones only to their owner */}
                 <Route path="recipes/:recipeId" element={<RecipeView/>}/>
-                <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>
+                <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe/></RequireSignIn>}/>
                 {/* Unknown addresses go Home too */}
                 <Route path="*" element={<Navigate to="/" replace/>}/>
             </Route>
