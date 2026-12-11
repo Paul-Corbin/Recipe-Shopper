@@ -45,7 +45,9 @@
     background-image: linear-gradient(to right, #e37c49, #e69c64);
     color: #ffffff;
     font-weight: bold;
-    border: none;
+    /* Same width as the outline style's border, so filled and outlined buttons in a row are the same height */
+    border: 2px solid transparent;
+    background-origin: border-box;
 }
 .recipe-preview .preview-button:hover,
 .recipe-preview .preview-button:active {
@@ -100,4 +102,23 @@
     background-color: rgb(220 53 69 / 0.06);
     border-radius: 12px;
     padding: 14px 16px;
+}
+
+/* Delete on your own recipe: a square trash can at the end of the button row, as tall as the buttons beside it
+   (the row stretches it); red outline, filled red on hover */
+.recipe-preview .delete-recipe-button {
+    flex: 0 0 auto;
+    width: 44px;
+    padding: 0;
+    color: #dc3545;
+    background-color: transparent;
+    border: 2px solid #dc3545;
+    font-size: 1.1rem;
+}
+.recipe-preview .delete-recipe-button:hover,
+.recipe-preview .delete-recipe-button:active,
+.recipe-preview .delete-recipe-button:focus-visible {
+    color: #ffffff;
+    background-color: #dc3545;
+    border-color: #dc3545;
 }

@@ -3,7 +3,6 @@ import {useNavigate} from 'react-router-dom'
 import type {Recipe} from './Recipe.ts'
 import type {CurrentUser} from '../api/auth.ts'
 import {addToMyRecipes, deleteRecipe, removeFromMyRecipes, setRecipePrivate} from '../api/recipes.ts'
-import ListActionButton from './ListActionButton.tsx'
 import ListChecklist from './ListChecklist.tsx'
 import '../styles/signin.css'
 import '../styles/recipe-preview.css'
@@ -21,7 +20,8 @@ type RecipePreviewProps = {
 
 // Large preview of a recipe over a dimmed page (like the sign-in panel): picture, name, description and times,
 // with Add to (or Remove from) My Recipes, Add to List (a checklist of your lists) and View Recipe.
-// Your own recipes have Public/Private, and Delete Recipe (which asks first) in place of the My Recipes button.
+// Your own recipes have Private/Public in place of the My Recipes button, and a trash can button at the end of
+// the row that deletes the recipe (after asking).
 // Closes with the X, Escape, or a click on the dimmed area.
 const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePreviewProps) => {
     const navigate = useNavigate();
@@ -95,11 +95,7 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
                     : <div className="preview-image no-image"><i className="bi bi-egg-fried"/></div>}
 
                 <div className="preview-body">
-                    {/* Name, with Public/Private beside it on your own recipes */}
-                    <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
-                        <h2 id="recipe-preview-title" className="fw-bold fs-4 mb-0 text-break">{recipe.name}</h2>
-                        {isOwn && <ListActionButton title={recipe.name} isPrivate={recipe.isPrivate} onTogglePrivate={togglePrivate}/>}
-                    </div>
+                    <h2 id="recipe-preview-title" className="fw-bold fs-4 mb-2 text-break">{recipe.name}</h2>
 
                     {recipe.description && <p className="mb-2">{recipe.description}</p>}
                     {details && <p className="preview-times small text-secondary mb-3">{details}</p>}
@@ -127,10 +123,14 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
                         </div>
                     ) : (
                     <div className="d-flex flex-wrap gap-2">
+                        {/* Your own recipe: Private/Public shows its current setting (outlined when private, orange
+                            when public, like Add to List closed and open); click to switch it */}
                         {isOwn
-                            ? <button type="button" className="btn btn-outline-danger fw-bold flex-grow-1" disabled={saving}
-                                      onClick={() => { setError(""); setConfirmingDelete(true); }}>
-                                  <i className="bi bi-trash3 me-2"/>Delete Recipe
+                            ? <button type="button" className={`btn preview-button flex-grow-1${recipe.isPrivate ? " outline" : ""}`}
+                                      disabled={saving} onClick={togglePrivate}
+                                      aria-label={`This recipe is ${recipe.isPrivate ? "private" : "public"}; click to make it ${recipe.isPrivate ? "public" : "private"}`}>
+                                  <i className={`bi ${recipe.isPrivate ? "bi-lock-fill" : "bi-globe2"} me-2`}/>
+                                  {recipe.isPrivate ? "Private" : "Public"}
                               </button>
                             : user
                             ? <button type="button" className={`btn preview-button flex-grow-1${recipe.inMyRecipes ? " outline" : ""}`}
@@ -149,6 +149,14 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
                                 onClick={() => navigate(`/recipes/${recipe.id}`)}>
                             <i className="bi bi-book me-2"/>View Recipe
                         </button>
+                        {/* Square trash can at the end of the row; asks before deleting */}
+                        {isOwn && (
+                            <button type="button" className="btn delete-recipe-button" disabled={saving}
+                                    aria-label="Delete recipe" title="Delete recipe"
+                                    onClick={() => { setError(""); setConfirmingDelete(true); }}>
+                                <i className="bi bi-trash3"/>
+                            </button>
+                        )}
                     </div>
                     )}
 
