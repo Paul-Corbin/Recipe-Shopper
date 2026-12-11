@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +26,7 @@ import com.example.recipe_shopper.user.UserRepository;
  * (frontend/src/data/sampleRecipes.ts), owned by a "sample_chef" user nobody can sign in as.
  */
 @Component
+@Order(1)
 @ConditionalOnBooleanProperty("app.sample-data")
 public class SampleRecipes implements ApplicationRunner {
 

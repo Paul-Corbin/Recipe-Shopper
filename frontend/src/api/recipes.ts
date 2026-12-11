@@ -11,7 +11,7 @@ export interface Page<T> {
 }
 
 // A recipe as the backend sends it for a card (RecipeSummary); inMyRecipes is null when signed out
-interface RecipeSummary {
+export interface RecipeSummary {
     id: number;
     ownerId: number;
     name: string;
@@ -40,7 +40,7 @@ export function recipeFooter(prepMinutes: number | null | undefined, cookMinutes
 }
 
 // The backend's recipe in the shape the cards use
-function toRecipe(summary: RecipeSummary): Recipe {
+export function toRecipe(summary: RecipeSummary): Recipe {
     return {
         id: String(summary.id),
         userId: String(summary.ownerId),

@@ -59,27 +59,20 @@ public class RecipeController {
 	private final RecipeImageRepository images;
 	private final UserRepository users;
 	private final MyRecipes myRecipes;
+	private final RecipeSummaries summaries;
 
 	public RecipeController(RecipeRepository recipes, RecipeImageRepository images, UserRepository users,
-			MyRecipes myRecipes) {
+			MyRecipes myRecipes, RecipeSummaries summaries) {
 		this.recipes = recipes;
 		this.images = images;
 		this.users = users;
 		this.myRecipes = myRecipes;
+		this.summaries = summaries;
 	}
 
-	private static PageRequest pageRequest(int page, int size, String sort) {
+	/** page starts at 1; size is capped at 50; sort is newest, oldest or name. */
+	public static PageRequest pageRequest(int page, int size, String sort) {
 		return PageRequest.of(Math.max(page, 1) - 1, Math.clamp(size, 1, MAX_PAGE_SIZE), RecipeSort.parse(sort).sort());
-	}
-
-	/** The page as summaries, each saying whether it's in the viewer's My Recipes (null when signed out). */
-	private PageResponse<RecipeSummary> summaries(Page<Recipe> found, UserPrincipal viewer) {
-		if (viewer == null) {
-			return PageResponse.of(found, recipe -> RecipeSummary.of(recipe, null));
-		}
-		List<Long> ids = found.getContent().stream().map(Recipe::getId).toList();
-		Set<Long> inMine = myRecipes.containing(viewer.id(), ids);
-		return PageResponse.of(found, recipe -> RecipeSummary.of(recipe, inMine.contains(recipe.getId())));
 	}
 
 	/** A recipe the viewer may see, or 404. */
@@ -99,7 +92,7 @@ public class RecipeController {
 			@RequestParam(defaultValue = "") String search,
 			@RequestParam(defaultValue = "newest") String sort) {
 		long viewerId = viewer == null ? RecipeRepository.NOBODY : viewer.id();
-		return summaries(recipes.findVisible(viewerId, search.trim(), pageRequest(page, size, sort)), viewer);
+		return summaries.page(recipes.findVisible(viewerId, search.trim(), pageRequest(page, size, sort)), viewer);
 	}
 
 	/** One whole recipe, with ingredients and steps. */

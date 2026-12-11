@@ -11,11 +11,13 @@ type RecipeRowProps = {
     recipes: Recipe[];
     // Called by the "See More" card at the end of the row
     onSeeMore: () => void;
+    // Click on a recipe card; left out, clicking does nothing
+    onOpen?: (recipe: Recipe) => void;
 };
 
 // One centered row of fixed-width cards: shows only as many recipes as fit (leaving room for
 // the thinner "See More" card), adding or removing cards from the loaded data as the window is resized
-const RecipeRow = ({recipes, onSeeMore}: RecipeRowProps) => {
+const RecipeRow = ({recipes, onSeeMore, onOpen}: RecipeRowProps) => {
     const rowRef = useRef<HTMLDivElement>(null);
     // How many recipe cards fit beside the "See More" card (null until measured)
     const [fitCount, setFitCount] = useState<number | null>(null);
@@ -38,7 +40,7 @@ const RecipeRow = ({recipes, onSeeMore}: RecipeRowProps) => {
             {/* Index in key keeps it unique when ids repeat */}
             {recipes.slice(0, fitCount ?? 0).map((recipe, index) => (
                 <div key={`${recipe.id}-${index}`} style={{flex: `0 0 ${CARD_WIDTH}px`}}>
-                    <RecipeThumb {...recipe}/>
+                    <RecipeThumb {...recipe} onOpen={onOpen && (() => onOpen(recipe))}/>
                 </div>
             ))}
 

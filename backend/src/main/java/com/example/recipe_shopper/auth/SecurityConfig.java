@@ -52,6 +52,9 @@ public class SecurityConfig {
 						.requestMatchers("/api/recipes/mine", "/api/recipes/mine/**").authenticated()
 						// Reading recipes is open to everyone (private ones only show to their owner)
 						.requestMatchers(HttpMethod.GET, "/api/recipes", "/api/recipes/**").permitAll()
+						// Reading lists likewise (private ones only show to their owner); My Lists needs a signed-in user
+						.requestMatchers("/api/lists/mine").authenticated()
+						.requestMatchers(HttpMethod.GET, "/api/lists", "/api/lists/**").permitAll()
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
 				// Not signed in: answer 401 rather than a login page or a Basic-auth prompt

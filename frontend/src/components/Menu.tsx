@@ -2,7 +2,6 @@ import {useEffect, useState} from "react";
 import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
-import type {RecipeCollection} from "./RecipeCollection.ts";
 import type {CurrentUser} from "../api/auth.ts";
 
 type MenuItemProps = {
@@ -45,16 +44,16 @@ type MenuProps = {
     onSignIn: (user: CurrentUser) => void;
     // Signs out with the backend; rejects if that fails
     onSignOut: () => Promise<void>;
-    // All recipe lists, for showing a list's name as the side menu title
-    lists: RecipeCollection[];
+    // The list whose page was opened last, for showing its name as the side menu title on that page
+    openList: {id: string, name: string} | null;
 };
 
-const Menu = ({signedIn, onSignIn, onSignOut, lists}: MenuProps) => {
+const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
     const navigate = useNavigate();
     const {pathname} = useLocation();
-    // On a list's page, look up its name
+    // On a list's page, its name (once the page has loaded it)
     const listId = matchPath("/lists/:listId", pathname)?.params.listId;
-    const listName = lists.find(list => list.id === listId)?.name;
+    const listName = openList && openList.id === listId ? openList.name : undefined;
     const title = listName ?? PAGE_TITLES[pathname] ?? "Menu";
 
     // Which account panel is open (null = hidden); "Sign in" in the side menu toggles it

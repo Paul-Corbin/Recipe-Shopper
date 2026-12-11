@@ -9,6 +9,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 
+import com.example.recipe_shopper.list.RecipeListRepository;
 import com.example.recipe_shopper.user.UserRepository;
 
 // Its own empty database, so recipes other tests left behind don't stop the seeding
@@ -19,6 +20,7 @@ class SampleRecipesTest {
 
 	@Autowired private RecipeRepository recipes;
 	@Autowired private UserRepository users;
+	@Autowired private RecipeListRepository lists;
 
 	@Test
 	void fillsAnEmptyDatabase() {
@@ -27,5 +29,7 @@ class SampleRecipesTest {
 		// The long-named ones are newest, so they show first on Home
 		assertThat(recipes.findAll(PageRequest.of(0, 1, Sort.by(Sort.Order.desc("createdAt"), Sort.Order.desc("id"))))
 				.getContent().get(0).getName()).startsWith("Slow-Roasted Garlic");
+		// SampleLists ran after: 8 public lists for Discover Lists, plus the chef's My Recipes
+		assertThat(lists.findPublic("", PageRequest.of(0, 50)).getTotalElements()).isEqualTo(8);
 	}
 }

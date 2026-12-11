@@ -1,36 +1,89 @@
-import {useParams} from 'react-router-dom'
-import RecipePage from './RecipePage.tsx'
+import {useEffect, useMemo, useState} from 'react'
+import {Link, useParams} from 'react-router-dom'
+import BackendRecipePage from './BackendRecipePage.tsx'
 import ListActionButton from '../components/ListActionButton.tsx'
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
-import {listButtonProps, type ListActions} from '../components/listButtonProps.ts'
+import {listButtonProps} from '../components/listButtonProps.ts'
+import type {CurrentUser} from '../api/auth.ts'
+import {fetchList, listRecipesLoader, setListPrivate, setListSaved} from '../api/lists.ts'
 
-// Besides the lists, takes the same saved lists and button handlers as the Lists pages (ListActions)
-type ListPageProps = ListActions & {
-    lists: RecipeCollection[];
+type ListPageProps = {
+    // The signed-in user (null = signed out): signed in, the list gets its Private/Public or Save/Remove button
+    user: CurrentUser | null;
+    // Tells the side menu the list's name, for its title
+    onListLoaded: (list: {id: string, name: string}) => void;
 };
 
-// One recipe list's full page (opened by "See More"); same layout as Home, plus the list's
-// Private/Public or Save/Remove button in the top left corner (signed in)
-const ListPage = ({lists, ...actions}: ListPageProps) => {
-    const {listId} = useParams();
+// What the backend answered for this list id
+type Result =
+    | {id: string, list: RecipeCollection}
+    | {id: string, error: string};
 
-    // Stand-in for API call
-    const list = lists.find(l => l.id === listId);
+// One recipe list's full page (opened by "See More"); the same page as Home, filled with the list's recipes,
+// plus the list's Private/Public or Save/Remove button in the top left corner (signed in).
+// Private lists say "List not found." to everyone but their owner.
+const ListPage = ({user, onListLoaded}: ListPageProps) => {
+    const {listId = ""} = useParams();
+    const [result, setResult] = useState<Result | null>(null);
+    // Bumped after the button's change, to load the list's details again
+    const [attempt, setAttempt] = useState(0);
+    const [actionError, setActionError] = useState("");
+    // The same loader for as long as this list is open (a new one would reload the recipes)
+    const load = useMemo(() => listRecipesLoader(listId), [listId]);
 
-    if (!list) {
+    useEffect(() => {
+        let current = true;
+        fetchList(listId)
+            .then(list => {
+                if (!current) return;
+                setResult({id: listId, list});
+                onListLoaded({id: list.id, name: list.name});
+            })
+            .catch(err => {
+                if (current) setResult({id: listId, error: err instanceof Error ? err.message : "Couldn't load this list..."});
+            });
+        return () => { current = false; };
+    }, [listId, attempt, onListLoaded]);
+
+    // Still loading this list (an answer for another list doesn't count)
+    if (!result || result.id !== listId) {
+        return <main className="container-fluid py-3"><p className="text-center text-white-50">Loading list...</p></main>;
+    }
+    if ("error" in result) {
         return (
-            <main className="container-fluid py-3 text-white">
-                <p>List not found.</p>
+            <main className="container-fluid py-3 text-center">
+                <p className="text-white-50">{result.error === "That list doesn't exist..." ? "List not found." : result.error}</p>
+                <Link to="/discover-lists" className="link-light">Back to Discover Lists</Link>
             </main>
-        )
+        );
     }
 
+    const {list} = result;
+    // Runs the button's change with the backend, then loads the list's details again
+    async function change(action: () => Promise<unknown>) {
+        setActionError("");
+        try {
+            await action();
+            setAttempt(a => a + 1);
+        } catch (err) {
+            setActionError(err instanceof Error ? err.message : "Couldn't save that. Please try again...");
+        }
+    }
+    const buttonProps = listButtonProps(list, user ? {
+        userId: String(user.id),
+        onTogglePrivate: () => change(() => setListPrivate(list.id, !list.private)),
+        onToggleSaved: () => change(() => setListSaved(list.id, !list.isSaved)),
+    } : {});
     // Signed out there's no button, so nothing goes in the corner
-    const buttonProps = listButtonProps(list, actions);
     const hasButton = Boolean(buttonProps.onTogglePrivate || buttonProps.onToggleSaved);
 
-    // key resets the page number when switching between lists
-    return <RecipePage key={list.id} recipes={list.recipes}
-                       cornerButton={hasButton ? <ListActionButton {...buttonProps}/> : undefined}/>
+    return (
+        <>
+            {actionError && <p className="text-center text-danger mt-3 mb-0" role="alert">{actionError}</p>}
+            {/* key starts each list on its own page 1, search and sort */}
+            <BackendRecipePage key={list.id} load={load} emptyMessage="No recipes in this list yet." user={user}
+                               cornerButton={hasButton ? <ListActionButton {...buttonProps}/> : undefined}/>
+        </>
+    )
 }
 export default ListPage;

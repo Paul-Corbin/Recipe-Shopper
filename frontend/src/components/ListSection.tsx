@@ -8,12 +8,14 @@ import type {Recipe} from './Recipe.ts'
 type ListSectionProps = ComponentProps<typeof ListActionButton> & {
     id: string;
     recipes: Recipe[];
+    // Click on a recipe card (opens its preview)
+    onOpen?: (recipe: Recipe) => void;
 };
 
 // One list on My Lists or Discover Lists: a Private/Public button (your lists) or Save/Remove button (other people's),
 // then the bold title, with a light underline; a single centered row of fixed-width cards, and a matching light line underneath.
 // Signed out, neither button is given, so the title stands alone.
-const ListSection = ({id, recipes, ...buttonProps}: ListSectionProps) => {
+const ListSection = ({id, recipes, onOpen, ...buttonProps}: ListSectionProps) => {
     const navigate = useNavigate();
 
     return (
@@ -24,7 +26,7 @@ const ListSection = ({id, recipes, ...buttonProps}: ListSectionProps) => {
             </div>
             {recipes.length === 0
                 ? <p className="text-white-50 mb-0">No recipes in this list yet.</p>
-                : <RecipeRow recipes={recipes} onSeeMore={() => navigate(`/lists/${id}`)}/>}
+                : <RecipeRow recipes={recipes} onOpen={onOpen} onSeeMore={() => navigate(`/lists/${id}`)}/>}
         </section>
     )
 }

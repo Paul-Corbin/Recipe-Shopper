@@ -44,6 +44,18 @@ public interface RecipeRepository extends JpaRepository<Recipe, Long> {
 	Page<Recipe> findInHiddenList(@Param("ownerId") Long ownerId, @Param("kind") ListKind kind,
 			@Param("search") String search, Pageable pageable);
 
+	/**
+	 * The recipes in one list that the viewer may see, whose name contains search
+	 * (any case; "" for all). The pageable's sort applies to the recipes.
+	 */
+	@Query("""
+			select r from Recipe r
+			where r in (select listed from RecipeList l join l.recipes listed where l.id = :listId)
+			  and (r.privateRecipe = false or r.owner.id = :viewerId)
+			  and lower(r.name) like lower(concat('%', :search, '%'))""")
+	Page<Recipe> findInList(@Param("listId") Long listId, @Param("viewerId") long viewerId,
+			@Param("search") String search, Pageable pageable);
+
 	/** Which of these recipe ids are in the user's hidden list of the given kind. */
 	@Query("""
 			select listed.id from RecipeList l join l.recipes listed
