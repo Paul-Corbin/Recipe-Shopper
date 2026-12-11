@@ -188,7 +188,7 @@ const NewRecipe = () => {
                         </div>
                         <input ref={fileInput} type="file" accept={IMAGE_TYPES.join(",")} className="d-none" onChange={onFileChosen}/>
                         {image && (
-                            <button type="button" className="btn btn-link btn-sm text-danger p-0 mt-1 d-block mx-auto" onClick={() => setImage(null)}>
+                            <button type="button" className="btn btn-link btn-sm remove-image p-0 mt-1 d-block mx-auto" onClick={() => setImage(null)}>
                                 Remove image
                             </button>
                         )}
@@ -199,24 +199,24 @@ const NewRecipe = () => {
                         {/* align-items-end keeps the boxes level when a label wraps to two lines */}
                         <div className="row g-2 align-items-end">
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-prep" className="form-label small text-secondary mb-1">Prep time (mins)</label>
+                                <label htmlFor="recipe-prep" className="form-label small text-white-50 mb-1">Prep time (mins)</label>
                                 <input id="recipe-prep" type="number" min="0" className="form-control"
                                        value={prepTime} onChange={e => setPrepTime(e.target.value)}/>
                             </div>
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-cook" className="form-label small text-secondary mb-1">Cook time (mins)</label>
+                                <label htmlFor="recipe-cook" className="form-label small text-white-50 mb-1">Cook time (mins)</label>
                                 <input id="recipe-cook" type="number" min="0" className="form-control"
                                        value={cookTime} onChange={e => setCookTime(e.target.value)}/>
                             </div>
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-servings" className="form-label small text-secondary mb-1">Servings</label>
+                                <label htmlFor="recipe-servings" className="form-label small text-white-50 mb-1">Servings</label>
                                 <input id="recipe-servings" type="number" min="1" className="form-control"
                                        value={servings} onChange={e => setServings(e.target.value)}/>
                             </div>
                             {/* Private recipes are only for you; public ones show on Home for everyone.
                                 Can be changed later from the recipe's preview */}
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-visibility" className="form-label small text-secondary mb-1">Visibility</label>
+                                <label htmlFor="recipe-visibility" className="form-label small text-white-50 mb-1">Visibility</label>
                                 <select id="recipe-visibility" className="form-select"
                                         value={visibility} onChange={e => setVisibility(e.target.value as "private" | "public")}>
                                     <option value="private">Private</option>
@@ -242,7 +242,7 @@ const NewRecipe = () => {
                                value={ingredient.name} onChange={e => updateIngredient(ingredient.id, "name", e.target.value)}/>
                         <input className="form-control prep-input" placeholder="Prep style" aria-label={`Ingredient ${index + 1} prep style`}
                                value={ingredient.prep} onChange={e => updateIngredient(ingredient.id, "prep", e.target.value)}/>
-                        <button type="button" className="btn btn-outline-secondary flex-shrink-0 remove-button" aria-label={`Remove ingredient ${index + 1}`}
+                        <button type="button" className="btn flex-shrink-0 remove-button" aria-label={`Remove ingredient ${index + 1}`}
                                 disabled={ingredients.length === 1}
                                 onClick={() => setIngredients(rows => rows.filter(row => row.id !== ingredient.id))}>
                             <i className="bi bi-x-lg"/>
@@ -265,7 +265,7 @@ const NewRecipe = () => {
                         <textarea className="form-control" rows={2} placeholder="Explain this step"
                                   aria-label={`Step ${index + 1}`}
                                   value={step.text} onChange={e => updateStep(step.id, e.target.value)}/>
-                        <button type="button" className="btn btn-outline-secondary flex-shrink-0 align-self-start" aria-label={`Remove step ${index + 1}`}
+                        <button type="button" className="btn flex-shrink-0 align-self-start remove-button" aria-label={`Remove step ${index + 1}`}
                                 disabled={steps.length === 1}
                                 onClick={() => setSteps(rows => rows.filter(row => row.id !== step.id))}>
                             <i className="bi bi-x-lg"/>
@@ -277,7 +277,7 @@ const NewRecipe = () => {
                 </button>
 
                 {/* Red error text, only shown when the form has a problem */}
-                {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
+                {error && <p className="form-error small mb-3" role="alert">{error}</p>}
 
                 <div className="text-end">
                     <button type="submit" className="btn recipe-button px-4" disabled={saving}>

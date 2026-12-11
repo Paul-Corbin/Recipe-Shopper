@@ -1,11 +1,8 @@
-/* White panel like the Account page: 50px in from each side, full height below the 36px top bar */
+/* New Recipe page: on the app's dark background like the Account, Lists and recipe pages,
+   full height below the 36px top bar; the text boxes stay white */
 .new-recipe-page {
-    background: linear-gradient(rgb(255, 255, 255), rgb(230, 230, 230) 100%);
-    color: #212529;
-    width: calc(100% - 100px);
-    max-width: calc(100% - 32px);
+    color: #ffffff;
     min-height: calc(100vh - 36px);
-    margin: auto;
 }
 
 /* Form column, centered with a max width */
@@ -25,10 +22,10 @@
     resize: none;
 }
 
-/* Section headings with a light underline */
+/* Section headings with the same light underline as the Lists and recipe pages */
 .new-recipe .section-title {
     font-weight: bold;
-    border-bottom: 1px solid rgb(0 0 0 / 0.15);
+    border-bottom: 1px solid rgb(255 255 255 / 0.25);
     padding-bottom: 6px;
     margin-bottom: 12px;
 }
@@ -40,10 +37,10 @@
     max-width: 100%;
     aspect-ratio: 16 / 10;
     margin: 0 auto;
-    border: 2px dashed rgb(0 0 0 / 0.25);
+    border: 2px dashed rgb(255 255 255 / 0.35);
     border-radius: 12px;
-    background-color: rgb(0 0 0 / 0.04);
-    color: #6c757d;
+    background-color: rgb(255 255 255 / 0.05);
+    color: rgb(255 255 255 / 0.6);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -103,7 +100,33 @@
     padding-left: 0;
 }
 .new-recipe .add-button:hover {
-    color: #c9632f;
+    color: #f0a77d;
+}
+
+/* Remove (X) buttons beside each ingredient and step: a soft white outline like the list buttons */
+.new-recipe .remove-button {
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.4);
+}
+.new-recipe .remove-button:hover,
+.new-recipe .remove-button:focus-visible {
+    color: #ffffff;
+    border-color: #e69c64;
+    background-color: rgb(227 124 73 / 0.2);
+}
+.new-recipe .remove-button:disabled {
+    color: #ffffff;
+    border-color: rgb(255 255 255 / 0.4);
+    opacity: 0.35;
+}
+
+/* Error text and "Remove image": a lighter red than Bootstrap's, so they're easy to read on the dark background */
+.new-recipe .form-error,
+.new-recipe .remove-image {
+    color: #ff8a80;
+}
+.new-recipe .remove-image:hover {
+    color: #ffb3ab;
 }
 
 /* Phones: each ingredient takes two lines, Amount / Size / Prep style on top and the
