@@ -8,6 +8,13 @@ import jakarta.validation.constraints.Size;
 /** Request and response bodies for {@link AuthController}. */
 public final class AuthRequests {
 
+	// Shared by sign-up and account changes
+	static final String USERNAME_SIZE = "Usernames must be 3 to 50 characters...";
+	static final String USERNAME_PATTERN = "[A-Za-z0-9._-]+";
+	static final String USERNAME_CHARACTERS = "Usernames can only use letters, numbers, dots, dashes and underscores...";
+	static final String EMAIL_INVALID = "Please enter a valid email...";
+	static final String EMAIL_TOO_LONG = "That email is too long...";
+
 	private AuthRequests() {
 	}
 
@@ -24,12 +31,12 @@ public final class AuthRequests {
 
 	public record SignUpRequest(
 			@NotBlank(message = "Please fill in all fields...")
-			@Size(min = 3, max = 50, message = "Usernames must be 3 to 50 characters...")
-			@Pattern(regexp = "[A-Za-z0-9._-]+", message = "Usernames can only use letters, numbers, dots, dashes and underscores...")
+			@Size(min = 3, max = 50, message = USERNAME_SIZE)
+			@Pattern(regexp = USERNAME_PATTERN, message = USERNAME_CHARACTERS)
 			String username,
 			@NotBlank(message = "Please fill in all fields...")
-			@Email(message = "Please enter a valid email...")
-			@Size(max = 255, message = "That email is too long...")
+			@Email(message = EMAIL_INVALID)
+			@Size(max = 255, message = EMAIL_TOO_LONG)
 			String email,
 			@NotBlank(message = "Please fill in all fields...")
 			// BCrypt only uses the first 72 bytes of a password
@@ -37,7 +44,25 @@ public final class AuthRequests {
 			String password) {
 	}
 
+	/**
+	 * Account changes: each field is optional, and a field left out stays as it is.
+	 * The checks match sign-up's.
+	 */
+	public record UpdateAccountRequest(
+			@Size(min = 3, max = 50, message = USERNAME_SIZE)
+			@Pattern(regexp = USERNAME_PATTERN, message = USERNAME_CHARACTERS)
+			String username,
+			@Pattern(regexp = ".*\\S.*", message = EMAIL_INVALID)
+			@Email(message = EMAIL_INVALID)
+			@Size(max = 255, message = EMAIL_TOO_LONG)
+			String email) {
+	}
+
 	/** The signed-in user, as the frontend sees it. */
 	public record CurrentUser(Long id, String username, String email) {
+
+		public static CurrentUser of(com.example.recipe_shopper.user.User user) {
+			return new CurrentUser(user.getId(), user.getUsername(), user.getEmail());
+		}
 	}
 }

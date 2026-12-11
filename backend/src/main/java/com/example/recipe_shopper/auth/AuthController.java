@@ -9,12 +9,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.web.authentication.RememberMeServices;
-import org.springframework.security.web.authentication.session.SessionAuthenticationStrategy;
-import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,20 +41,14 @@ public class AuthController {
 	private final UserRepository users;
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager authenticationManager;
-	private final RememberMeServices rememberMeServices;
-	private final SecurityContextRepository securityContextRepository;
-	private final SessionAuthenticationStrategy sessionAuthenticationStrategy;
+	private final SignInSessions sessions;
 
 	public AuthController(UserRepository users, PasswordEncoder passwordEncoder,
-			AuthenticationManager authenticationManager, RememberMeServices rememberMeServices,
-			SecurityContextRepository securityContextRepository,
-			SessionAuthenticationStrategy sessionAuthenticationStrategy) {
+			AuthenticationManager authenticationManager, SignInSessions sessions) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
-		this.rememberMeServices = rememberMeServices;
-		this.securityContextRepository = securityContextRepository;
-		this.sessionAuthenticationStrategy = sessionAuthenticationStrategy;
+		this.sessions = sessions;
 	}
 
 	/** Makes sure the XSRF-TOKEN cookie is set; the frontend calls this before its first POST if needed. */
@@ -74,7 +63,7 @@ public class AuthController {
 	@GetMapping("/me")
 	CurrentUser me(@AuthenticationPrincipal UserPrincipal principal) {
 		return users.findById(principal.id())
-				.map(AuthController::toCurrentUser)
+				.map(CurrentUser::of)
 				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Please sign in again..."));
 	}
 
@@ -87,7 +76,7 @@ public class AuthController {
 		} catch (AuthenticationException e) {
 			throw new ApiException(HttpStatus.UNAUTHORIZED, "Incorrect username or password...");
 		}
-		startSession(authentication, body.keep(), request, response);
+		sessions.start(authentication, body.keep(), request, response);
 		return me((UserPrincipal) authentication.getPrincipal());
 	}
 
@@ -114,24 +103,7 @@ public class AuthController {
 		UserPrincipal principal = UserPrincipal.of(user);
 		Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
 				principal, null, principal.getAuthorities());
-		startSession(authentication, false, request, response);
-		return toCurrentUser(user);
-	}
-
-	/** Stores the sign-in in the session, and adds the remember-me cookie when asked. */
-	private void startSession(Authentication authentication, boolean keepSignedIn,
-			HttpServletRequest request, HttpServletResponse response) {
-		sessionAuthenticationStrategy.onAuthentication(authentication, request, response);
-		SecurityContext context = SecurityContextHolder.createEmptyContext();
-		context.setAuthentication(authentication);
-		SecurityContextHolder.setContext(context);
-		securityContextRepository.saveContext(context, request, response);
-		if (keepSignedIn) {
-			rememberMeServices.loginSuccess(request, response, authentication);
-		}
-	}
-
-	private static CurrentUser toCurrentUser(User user) {
-		return new CurrentUser(user.getId(), user.getUsername(), user.getEmail());
+		sessions.start(authentication, false, request, response);
+		return CurrentUser.of(user);
 	}
 }

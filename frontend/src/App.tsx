@@ -110,7 +110,7 @@ function App() {
                 {/* (The key on shared pages gives each its own search and page number when switching between them) */}
                 <Route index element={<RecipePage key="discover-recipes" recipes={recipes}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
-                <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user}/>}</RequireSignIn>}/>
+                <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>
                 <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage key="my-recipes" recipes={myRecipes}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}

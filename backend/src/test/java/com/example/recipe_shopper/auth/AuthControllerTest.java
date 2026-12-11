@@ -39,19 +39,12 @@ class AuthControllerTest {
 		users.save(new User("paul", "paul@example.com", passwordEncoder.encode("password123")));
 	}
 
-	/**
-	 * Gets a real CSRF token the way the browser does: the XSRF-TOKEN cookie from
-	 * /api/auth/csrf, sent back as the cookie and the X-XSRF-TOKEN header. (The
-	 * security-test csrf() helper isn't used: it swaps a fake token store into the
-	 * shared filter, which breaks the cookie for later tests.)
-	 */
 	private MockHttpServletRequestBuilder withCsrf(MockHttpServletRequestBuilder request) throws Exception {
-		Cookie token = mvc.perform(get("/api/auth/csrf")).andReturn().getResponse().getCookie("XSRF-TOKEN");
-		return request.cookie(token).header("X-XSRF-TOKEN", token.getValue());
+		return RealCsrf.withCsrf(mvc, request);
 	}
 
 	private MockHttpServletRequestBuilder json(MockHttpServletRequestBuilder request, String body) throws Exception {
-		return withCsrf(request).contentType(MediaType.APPLICATION_JSON).content(body);
+		return RealCsrf.json(mvc, request, body);
 	}
 
 	private MockHttpSession signIn(String body) throws Exception {

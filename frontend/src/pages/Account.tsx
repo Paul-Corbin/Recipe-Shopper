@@ -1,5 +1,6 @@
 import {useState, type FormEvent} from 'react'
 import type {CurrentUser} from '../api/auth.ts'
+import {updateAccount} from '../api/account.ts'
 import {ChangePasswordForm} from '../components/ChangePasswordForm.tsx'
 import '../styles/account.css'
 
@@ -9,8 +10,9 @@ type AccountRowProps = {
     inputType?: string;
     // Checks a new value; returns an error message, or "" if it's fine
     validate?: (newValue: string) => string;
-    // Called with the new value when Submit is clicked and it passes validate
-    onSave: (newValue: string) => void;
+    // Called with the new value when Submit is clicked and it passes validate; saves it with the backend.
+    // If it rejects, the error's message shows under the text box and the box stays open.
+    onSave: (newValue: string) => Promise<void>;
 };
 
 // One account detail: label and current value on the left, Change button on the right.
@@ -19,6 +21,8 @@ function AccountRow({label, value, inputType = "text", validate, onSave}: Accoun
     const [editing, setEditing] = useState(false);
     const [draft, setDraft] = useState(value);
     const [error, setError] = useState("");
+    // True while the backend is saving, so Submit can't be pressed twice
+    const [saving, setSaving] = useState(false);
     const inputId = `account-${label.toLowerCase()}`;
 
     // Open the text box with the current value
@@ -28,18 +32,30 @@ function AccountRow({label, value, inputType = "text", validate, onSave}: Accoun
         setEditing(true);
     }
 
-    // Check the new value; if it's fine, save it and go back to showing it as text
-    function onSubmit(e: FormEvent) {
+    // Check the new value; if it's fine, save it and go back to showing it as text.
+    // Unchanged: just close the text box.
+    async function onSubmit(e: FormEvent) {
         e.preventDefault();
         const newValue = draft.trim();
         if (!newValue) return;
+        if (newValue === value) {
+            setEditing(false);
+            return;
+        }
         const problem = validate?.(newValue) ?? "";
         if (problem) {
             setError(problem);
             return;
         }
-        onSave(newValue);
-        setEditing(false);
+        setSaving(true);
+        try {
+            await onSave(newValue);
+            setEditing(false);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Couldn't save. Please try again...");
+        } finally {
+            setSaving(false);
+        }
     }
 
     return (
@@ -58,7 +74,9 @@ function AccountRow({label, value, inputType = "text", validate, onSave}: Accoun
             {/* Separate keys make these two different buttons. Otherwise React reuses one button and
                 flips it to type="submit" mid-click, so the click that opened the text box also submits it. */}
             {editing
-                ? <button key="submit" type="submit" className="btn account-button flex-shrink-0" disabled={!draft.trim()}>Submit</button>
+                ? <button key="submit" type="submit" className="btn account-button flex-shrink-0" disabled={!draft.trim() || saving}>
+                    {saving ? "Saving..." : "Submit"}
+                  </button>
                 : <button key="change" type="button" className="btn account-button flex-shrink-0" onClick={startEditing}>Change</button>}
         </form>
     )
@@ -72,24 +90,22 @@ function checkEmail(email: string) {
 type AccountProps = {
     // The signed-in user, from the backend
     user: CurrentUser;
+    // Called with the updated user after a change is saved, so the rest of the app sees it
+    onUserChange: (user: CurrentUser) => void;
 };
 
 // Account page: current username and email, with buttons to change them or the password
-const Account = ({user}: AccountProps) => {
-    // Current details from the backend; Submit only updates them here until the backend can save changes
-    const [username, setUsername] = useState(user.username);
-    const [email, setEmail] = useState(user.email);
+const Account = ({user, onUserChange}: AccountProps) => {
     // Change Password form starts hidden; opened by the Change Password button
     const [showChangePassword, setShowChangePassword] = useState(false);
 
-    function saveUsername(newUsername: string) {
-        setUsername(newUsername);
-        console.log("Username changed:", newUsername);
+    // Each Submit saves one field with the backend; it checks the new value isn't taken
+    async function saveUsername(username: string) {
+        onUserChange(await updateAccount({username}));
     }
 
-    function saveEmail(newEmail: string) {
-        setEmail(newEmail);
-        console.log("Email changed:", newEmail);
+    async function saveEmail(email: string) {
+        onUserChange(await updateAccount({email}));
     }
 
     return (
@@ -98,8 +114,8 @@ const Account = ({user}: AccountProps) => {
             <div className="account w-100 mx-auto">
                 <h2 className="fw-bold text-center border-bottom border-dark border-opacity-25 pb-2 mb-0">Update Account</h2>
 
-                <AccountRow label="Username" value={username} onSave={saveUsername}/>
-                <AccountRow label="Email" value={email} inputType="email" validate={checkEmail} onSave={saveEmail}/>
+                <AccountRow label="Username" value={user.username} onSave={saveUsername}/>
+                <AccountRow label="Email" value={user.email} inputType="email" validate={checkEmail} onSave={saveEmail}/>
 
                 <div className="text-center mt-4">
                     <button type="button" className="btn account-button" onClick={() => setShowChangePassword(true)}>
