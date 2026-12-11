@@ -2,7 +2,7 @@ import {useEffect, useState} from 'react'
 import {Link, useParams} from 'react-router-dom'
 import {fetchRecipe} from '../api/recipes.ts'
 import type {Recipe, RecipeIngredient} from '../components/Recipe.ts'
-import '../styles/recipe-preview.css'
+import '../styles/recipe-view.css'
 
 // What the backend answered for this recipe id
 type Result =
@@ -50,29 +50,29 @@ const RecipeView = () => {
     const steps = recipe.steps ?? [];
 
     return (
-        // Same panel look as the preview, as a page
+        // On the app's dark background like the other pages (recipe-view.css)
         <main className="container py-4">
-            <article className="recipe-preview bg-light rounded-4 mx-auto overflow-hidden" style={{maxWidth: 760}}>
+            <article className="recipe-view mx-auto">
                 {recipe.img
-                    ? <img src={recipe.img} alt={recipe.name} className="preview-image"/>
-                    : <div className="preview-image no-image"><i className="bi bi-egg-fried"/></div>}
-                <div className="preview-body">
+                    ? <img src={recipe.img} alt={recipe.name} className="view-image"/>
+                    : <div className="view-image no-image"><i className="bi bi-egg-fried"/></div>}
+                <div className="pt-4">
                     <h1 className="fw-bold fs-3 text-break">
                         {recipe.isPrivate && <i className="bi bi-lock-fill me-2" aria-label="Private" title="Private"/>}
                         {recipe.name}
                     </h1>
                     {recipe.description && <p>{recipe.description}</p>}
-                    {details && <p className="preview-times small text-secondary">{details}</p>}
+                    {details && <p className="view-times small text-white-50">{details}</p>}
 
-                    <h2 className="fs-5 fw-bold mt-4">Ingredients</h2>
+                    <h2 className="fs-5 section-title mt-4">Ingredients</h2>
                     {ingredients.length
                         ? <ul>{ingredients.map((ingredient, i) => <li key={i}>{ingredientText(ingredient)}</li>)}</ul>
-                        : <p className="text-secondary">No ingredients listed.</p>}
+                        : <p className="text-white-50">No ingredients listed.</p>}
 
-                    <h2 className="fs-5 fw-bold mt-4">Steps</h2>
+                    <h2 className="fs-5 section-title mt-4">Steps</h2>
                     {steps.length
                         ? <ol>{steps.map((step, i) => <li key={i} className="mb-2">{step}</li>)}</ol>
-                        : <p className="text-secondary">No steps listed.</p>}
+                        : <p className="text-white-50">No steps listed.</p>}
                 </div>
             </article>
         </main>

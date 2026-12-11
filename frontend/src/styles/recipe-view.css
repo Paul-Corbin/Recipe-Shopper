@@ -1,0 +1,48 @@
+/* A recipe's own page (View Recipe): on the app's dark background like the other pages */
+.recipe-view {
+    max-width: 760px;
+    color: #ffffff;
+}
+
+/* Big picture across the top with rounded corners, or the cards' placeholder icon */
+.recipe-view .view-image {
+    width: 100%;
+    height: 360px;
+    object-fit: cover;
+    display: block;
+    border-radius: 16px;
+}
+.recipe-view .view-image.no-image {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #cda592;
+    color: #ffffff;
+    font-size: 5rem;
+}
+
+/* Prep/cook times and servings, one per line like the card footer */
+.recipe-view .view-times {
+    white-space: pre-line;
+}
+
+/* Ingredients and Steps headings with the same light underline as the New Recipe page */
+.recipe-view .section-title {
+    font-weight: bold;
+    border-bottom: 1px solid rgb(255 255 255 / 0.25);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+}
+
+/* Orange step numbers and bullets */
+.recipe-view li::marker {
+    color: #e69c64;
+    font-weight: bold;
+}
+
+/* Phones: a shorter picture */
+@media (max-width: 575.98px) {
+    .recipe-view .view-image {
+        height: 220px;
+    }
+}
