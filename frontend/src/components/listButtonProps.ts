@@ -8,15 +8,18 @@ export type ListActions = {
     onTogglePrivate?: (list: RecipeCollection) => void;
     // Saves someone else's list to My Lists, or removes it
     onToggleSaved?: (list: RecipeCollection) => void;
+    // Asks to delete one of your lists
+    onDelete?: (list: RecipeCollection) => void;
 };
 
 // Props for a list's ListActionButton: the list's owner gets Private/Public, everyone else Save/Remove
-export function listButtonProps(list: RecipeCollection, {userId, onTogglePrivate, onToggleSaved}: ListActions) {
+export function listButtonProps(list: RecipeCollection, {userId, onTogglePrivate, onToggleSaved, onDelete}: ListActions) {
     const isOwn = list.userId === userId;
     return {
         title: list.name,
         isPrivate: list.private,
         onTogglePrivate: onTogglePrivate && isOwn ? () => onTogglePrivate(list) : undefined,
+        onDelete: onDelete && isOwn ? () => onDelete(list) : undefined,
         isSaved: list.isSaved ?? false,
         onToggleSaved: onToggleSaved && !isOwn ? () => onToggleSaved(list) : undefined,
     };

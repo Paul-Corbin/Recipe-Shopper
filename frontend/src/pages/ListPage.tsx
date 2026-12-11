@@ -1,11 +1,12 @@
 import {useEffect, useMemo, useState} from 'react'
-import {Link, useParams} from 'react-router-dom'
+import {Link, useNavigate, useParams} from 'react-router-dom'
 import BackendRecipePage from './BackendRecipePage.tsx'
 import ListActionButton from '../components/ListActionButton.tsx'
+import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
 import {listButtonProps} from '../components/listButtonProps.ts'
 import type {CurrentUser} from '../api/auth.ts'
-import {fetchList, listRecipesLoader, setListPrivate, setListSaved} from '../api/lists.ts'
+import {deleteList, fetchList, listRecipesLoader, setListPrivate, setListSaved} from '../api/lists.ts'
 
 type ListPageProps = {
     // The signed-in user (null = signed out): signed in, the list gets its Private/Public or Save/Remove button
@@ -24,6 +25,9 @@ type Result =
 // Private lists say "List not found." to everyone but their owner.
 const ListPage = ({user, onListLoaded}: ListPageProps) => {
     const {listId = ""} = useParams();
+    const navigate = useNavigate();
+    // True while asking to confirm Delete
+    const [confirmingDelete, setConfirmingDelete] = useState(false);
     const [result, setResult] = useState<Result | null>(null);
     // Bumped after the button's change, to load the list's details again
     const [attempt, setAttempt] = useState(0);
@@ -73,7 +77,15 @@ const ListPage = ({user, onListLoaded}: ListPageProps) => {
         userId: String(user.id),
         onTogglePrivate: () => change(() => setListPrivate(list.id, !list.private)),
         onToggleSaved: () => change(() => setListSaved(list.id, !list.isSaved)),
+        onDelete: () => { setActionError(""); setConfirmingDelete(true); },
     } : {});
+
+    // Delete confirmed: the list is gone, so go to My Lists (replacing this page in the history).
+    // If it fails, the dialog shows why and stays open.
+    async function confirmDelete() {
+        await deleteList(list.id);
+        navigate("/lists", {replace: true});
+    }
     // Signed out there's no button, so nothing goes in the corner
     const hasButton = Boolean(buttonProps.onTogglePrivate || buttonProps.onToggleSaved);
 
@@ -83,6 +95,14 @@ const ListPage = ({user, onListLoaded}: ListPageProps) => {
             {/* key starts each list on its own page 1, search and sort */}
             <BackendRecipePage key={list.id} load={load} emptyMessage="No recipes in this list yet." user={user}
                                cornerButton={hasButton ? <ListActionButton {...buttonProps}/> : undefined}/>
+            {confirmingDelete && (
+                <ConfirmDialog title="Delete List?" confirmLabel="Delete List" busyLabel="Deleting..."
+                               onConfirm={confirmDelete} onCancel={() => setConfirmingDelete(false)}>
+                    <p className="mb-2"><strong className="text-break">"{list.name}"</strong> will be deleted for good,
+                        including from the My Lists of anyone who saved it.</p>
+                    <p className="mb-0 small text-secondary">The recipes in it won't be deleted. This can't be undone.</p>
+                </ConfirmDialog>
+            )}
         </>
     )
 }

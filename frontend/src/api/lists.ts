@@ -72,6 +72,11 @@ export async function setListPrivate(listId: string, isPrivate: boolean): Promis
     return toCollection(await apiRequest<ListSummary>(listPath(listId), {method: "PATCH", body: {isPrivate}}));
 }
 
+// Deletes one of your lists for good (it also leaves the My Lists of everyone who saved it; its recipes stay)
+export function deleteList(listId: string): Promise<void> {
+    return apiRequest<void>(listPath(listId), {method: "DELETE"});
+}
+
 // Save someone else's public list to My Lists, or take it off again
 export function setListSaved(listId: string, saved: boolean): Promise<void> {
     return apiRequest<void>(`${listPath(listId)}/saved`, {method: saved ? "PUT" : "DELETE"});

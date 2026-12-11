@@ -55,6 +55,18 @@ body {
     border-color: transparent;
 }
 
+/* Delete button beside your own list's Private/Public button: outlined like it, red on hover */
+.delete-list-button {
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.4);
+}
+.delete-list-button:hover,
+.delete-list-button:focus-visible {
+    color: #ffffff;
+    background-color: #dc3545;
+    border-color: #dc3545;
+}
+
 /* Recipe title search box above Home and list pages */
 .recipe-search {
     max-width: 400px;
@@ -79,7 +91,8 @@ body {
 }
 @media (max-width: 767.98px) {
     .beside-corner-button {
-        margin-left: 110px !important;
+        /* Room for Private/Public plus Delete on your own list */
+        margin-left: 160px !important;
         margin-right: 0 !important;
         width: auto;
     }

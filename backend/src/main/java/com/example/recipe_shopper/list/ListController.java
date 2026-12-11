@@ -180,6 +180,19 @@ public class ListController {
 	}
 
 	/**
+	 * Deletes one of your lists for good: it also leaves everyone's My Lists
+	 * who saved it. The recipes in it stay.
+	 */
+	@DeleteMapping("/{listId:\\d+}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void delete(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long listId) {
+		RecipeList list = ownList(listId, viewer);
+		lists.unsaveForEveryone(listId);
+		lists.delete(list);
+	}
+
+	/**
 	 * A recipe's "Add to List" checklist: all your own lists (favorites first,
 	 * then A to Z), each saying whether the recipe is in it. 404 if you can't
 	 * see the recipe.

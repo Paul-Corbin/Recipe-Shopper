@@ -245,6 +245,29 @@ class ListControllerTest {
 	}
 
 	@Test
+	void theOwnerCanDeleteAListAndItLeavesEveryonesMyLists() throws Exception {
+		mvc.perform(withCsrf(put("/api/lists/" + soups + "/saved")).session(paul)).andExpect(status().isNoContent());
+
+		mvc.perform(withCsrf(delete("/api/lists/" + soups)).session(paul))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("Only the list's owner can change that..."));
+		mvc.perform(withCsrf(delete("/api/lists/" + soups))).andExpect(status().isUnauthorized());
+		Long anasMyRecipes = lists.findByOwnerIdAndKind(
+				users.findByUsername("ana").orElseThrow().getId(), ListKind.MY_RECIPES).orElseThrow().getId();
+		mvc.perform(withCsrf(delete("/api/lists/" + anasMyRecipes)).session(ana)).andExpect(status().isNotFound());
+
+		mvc.perform(withCsrf(delete("/api/lists/" + soups)).session(ana)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/lists/" + soups).session(ana)).andExpect(status().isNotFound());
+		mvc.perform(get("/api/lists/mine").session(paul))
+				.andExpect(jsonPath("$.items[*].name").value(contains("Paul's Favorites", "Weeknight")));
+		// Its recipes stay
+		assertThat(recipes.findById(soupId)).isPresent();
+		assertThat(recipes.findById(stewId)).isPresent();
+		mvc.perform(get("/api/recipes/mine").session(ana)).andExpect(jsonPath("$.items", hasSize(1)));
+		mvc.perform(withCsrf(delete("/api/lists/" + soups)).session(ana)).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void saveAndRemove() throws Exception {
 		// Your own list (private or public) is already on My Lists
 		mvc.perform(withCsrf(put("/api/lists/" + paulsWeeknight + "/saved")).session(paul))

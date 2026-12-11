@@ -4,22 +4,34 @@ type ListActionButtonProps = {
     // Your own list: give these for the Private/Public button
     isPrivate?: boolean;
     onTogglePrivate?: () => void;
+    // Your own list: give this for a Delete button beside Private/Public (the page asks before deleting)
+    onDelete?: () => void;
     // Someone else's list: give these for the Save/Remove button instead
     isSaved?: boolean;
     onToggleSaved?: () => void;
 };
 
 // Small button beside a list's title (Lists pages) or in the top right of its own page:
-// Private/Public for your own lists, Save/Remove for other people's, nothing when signed out
-const ListActionButton = ({title, isPrivate = false, onTogglePrivate, isSaved = false, onToggleSaved}: ListActionButtonProps) => {
+// Private/Public (and Delete, when given) for your own lists, Save/Remove for other people's, nothing when signed out
+const ListActionButton = ({title, isPrivate = false, onTogglePrivate, onDelete, isSaved = false, onToggleSaved}: ListActionButtonProps) => {
     // Shows the list's current setting; click to switch it
     if (onTogglePrivate) {
-        return (
+        const privacyButton = (
             <button type="button" className={`btn btn-sm privacy-button flex-shrink-0${isPrivate ? "" : " is-public"}`}
                     onClick={onTogglePrivate}
                     aria-label={`${title} is ${isPrivate ? "private" : "public"}; click to make it ${isPrivate ? "public" : "private"}`}>
                 <i className={`bi ${isPrivate ? "bi-lock-fill" : "bi-globe2"} me-1`}/>{isPrivate ? "Private" : "Public"}
             </button>
+        );
+        if (!onDelete) return privacyButton;
+        return (
+            <div className="d-flex gap-2 flex-shrink-0">
+                {privacyButton}
+                <button type="button" className="btn btn-sm delete-list-button flex-shrink-0" onClick={onDelete}
+                        aria-label={`Delete ${title}`} title="Delete list">
+                    <i className="bi bi-trash3"/>
+                </button>
+            </div>
         )
     }
     // Save adds the list to My Lists; Remove takes it off again

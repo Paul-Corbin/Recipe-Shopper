@@ -52,6 +52,11 @@ public interface RecipeListRepository extends JpaRepository<RecipeList, Long> {
 			where l.owner.id = :ownerId and l.kind is null and r.id = :recipeId""")
 	Set<Long> findOwnListIdsContaining(@Param("ownerId") Long ownerId, @Param("recipeId") Long recipeId);
 
+	/** Takes a list off everyone's saved lists (My Lists), before it's deleted. */
+	@Modifying(flushAutomatically = true)
+	@Query(value = "delete from user_saved_lists where list_id = :listId", nativeQuery = true)
+	int unsaveForEveryone(@Param("listId") Long listId);
+
 	/** Takes a recipe out of every list, anyone's (hidden ones too), before it's deleted. */
 	@Modifying(flushAutomatically = true)
 	@Query(value = "delete from recipe_list_recipes where recipe_id = :recipeId", nativeQuery = true)

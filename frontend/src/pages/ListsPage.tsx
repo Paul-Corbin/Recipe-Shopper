@@ -3,11 +3,12 @@ import ListSection from '../components/ListSection.tsx'
 import {NewListForm} from '../components/NewListForm.tsx'
 import Pager from '../components/Pager.tsx'
 import RecipePreview from '../components/RecipePreview.tsx'
+import ConfirmDialog from '../components/ConfirmDialog.tsx'
 import type {Recipe} from '../components/Recipe.ts'
 import type {RecipeCollection} from '../components/RecipeCollection.ts'
 import {listButtonProps} from '../components/listButtonProps.ts'
 import type {CurrentUser} from '../api/auth.ts'
-import {createList, setListPrivate, setListSaved, type ListLoader} from '../api/lists.ts'
+import {createList, deleteList, setListPrivate, setListSaved, type ListLoader} from '../api/lists.ts'
 import {useBackendPage, useDebouncedSearch} from '../hooks/useBackendPage.ts'
 
 // Lists per page; with this many or fewer (and no search) there's no search box or page buttons
@@ -35,6 +36,8 @@ const ListsPage = ({load, user}: ListsPageProps) => {
     const [previewed, setPreviewed] = useState<Recipe | null>(null);
     // A button's change failed (shown above the lists)
     const [actionError, setActionError] = useState("");
+    // The list whose Delete was clicked, while asking to confirm (null = not asking)
+    const [deleting, setDeleting] = useState<RecipeCollection | null>(null);
 
     // Runs a button's change with the backend, then reloads so the lists match
     async function change(action: () => Promise<unknown>) {
@@ -51,7 +54,17 @@ const ListsPage = ({load, user}: ListsPageProps) => {
         userId: String(user.id),
         onTogglePrivate: (list: RecipeCollection) => change(() => setListPrivate(list.id, !list.private)),
         onToggleSaved: (list: RecipeCollection) => change(() => setListSaved(list.id, !list.isSaved)),
+        onDelete: (list: RecipeCollection) => { setActionError(""); setDeleting(list); },
     } : {};
+
+    // Delete confirmed: delete it with the backend, close the dialog and reload. Deleting the last list on
+    // a later page goes back a page. If it fails, the dialog shows why and stays open.
+    async function confirmDelete(list: RecipeCollection) {
+        await deleteList(list.id);
+        setDeleting(null);
+        if (lists.length === 1 && page > 1) setPage(page - 1);
+        else reload();
+    }
 
     // Switch page and jump back to the top
     function changePage(newPage: number) {
@@ -127,6 +140,14 @@ const ListsPage = ({load, user}: ListsPageProps) => {
             )}
             <Pager page={page} pageCount={loaded?.totalPages ?? 0} onChange={changePage}/>
 
+            {deleting && (
+                <ConfirmDialog title="Delete List?" confirmLabel="Delete List" busyLabel="Deleting..."
+                               onConfirm={() => confirmDelete(deleting)} onCancel={() => setDeleting(null)}>
+                    <p className="mb-2"><strong className="text-break">"{deleting.name}"</strong> will be deleted for good,
+                        including from the My Lists of anyone who saved it.</p>
+                    <p className="mb-0 small text-secondary">The recipes in it won't be deleted. This can't be undone.</p>
+                </ConfirmDialog>
+            )}
             {showNewList && <NewListForm onCreate={addList} onClose={() => setShowNewList(false)}/>}
             {previewed && <RecipePreview recipe={previewed} user={user} onChange={onPreviewChange}
                                          onDelete={onPreviewDelete} onClose={() => setPreviewed(null)}/>}
