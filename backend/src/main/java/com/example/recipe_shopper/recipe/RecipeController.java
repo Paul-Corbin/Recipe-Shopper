@@ -30,6 +30,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.example.recipe_shopper.api.ApiException;
 import com.example.recipe_shopper.api.PageResponse;
 import com.example.recipe_shopper.auth.UserPrincipal;
+import com.example.recipe_shopper.list.RecipeListRepository;
 import com.example.recipe_shopper.recipe.RecipeRequests.CreateRecipeRequest;
 import com.example.recipe_shopper.recipe.RecipeRequests.IngredientRequest;
 import com.example.recipe_shopper.recipe.RecipeRequests.UpdateRecipeRequest;
@@ -60,14 +61,16 @@ public class RecipeController {
 	private final UserRepository users;
 	private final MyRecipes myRecipes;
 	private final RecipeSummaries summaries;
+	private final RecipeListRepository recipeLists;
 
 	public RecipeController(RecipeRepository recipes, RecipeImageRepository images, UserRepository users,
-			MyRecipes myRecipes, RecipeSummaries summaries) {
+			MyRecipes myRecipes, RecipeSummaries summaries, RecipeListRepository recipeLists) {
 		this.recipes = recipes;
 		this.images = images;
 		this.users = users;
 		this.myRecipes = myRecipes;
 		this.summaries = summaries;
+		this.recipeLists = recipeLists;
 	}
 
 	/** page starts at 1; size is capped at 50; sort is newest, oldest or name. */
@@ -124,6 +127,8 @@ public class RecipeController {
 		recipe.setPrepMinutes(body.prepMinutes());
 		recipe.setCookMinutes(body.cookMinutes());
 		recipe.setServings(body.servings());
+		// New recipes are private unless Public is chosen
+		recipe.setPrivate(body.isPrivate() == null || body.isPrivate());
 		if (body.ingredients() != null) {
 			for (IngredientRequest ingredient : body.ingredients()) {
 				recipe.getIngredients().add(new Ingredient(ingredient.amount(), trimToNull(ingredient.size()),
@@ -173,6 +178,23 @@ public class RecipeController {
 		recipe.setPrivate(body.isPrivate());
 		boolean inMine = myRecipes.containing(viewer.id(), List.of(recipeId)).contains(recipeId);
 		return RecipeSummary.of(recipe, inMine);
+	}
+
+	/**
+	 * Deletes the recipe for good, for its owner only: it leaves every list
+	 * (anyone's) and its picture, ingredients and steps go with it.
+	 */
+	@DeleteMapping("/{recipeId:\\d+}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	@Transactional
+	public void delete(@AuthenticationPrincipal UserPrincipal viewer, @PathVariable Long recipeId) {
+		Recipe recipe = visibleRecipe(recipeId, viewer);
+		if (!recipe.getOwner().getId().equals(viewer.id())) {
+			throw new ApiException(HttpStatus.FORBIDDEN, "Only the recipe's owner can delete it...");
+		}
+		recipeLists.removeFromAllLists(recipeId);
+		images.findById(recipeId).ifPresent(images::delete);
+		recipes.delete(recipe);
 	}
 
 	/** One page of the signed-in user's My Recipes. */

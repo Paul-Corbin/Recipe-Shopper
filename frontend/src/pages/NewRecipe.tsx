@@ -59,6 +59,8 @@ const NewRecipe = () => {
     const [prepTime, setPrepTime] = useState("");
     const [cookTime, setCookTime] = useState("");
     const [servings, setServings] = useState("");
+    // Private (only for you) unless Public is chosen, like New List
+    const [visibility, setVisibility] = useState<"private" | "public">("private");
 
     // Ingredient and step rows; each starts with one empty row
     const [ingredients, setIngredients] = useState<Ingredient[]>(() => [newIngredient()]);
@@ -143,6 +145,7 @@ const NewRecipe = () => {
                     prep: prep.trim(),
                 })),
                 steps: steps.map(s => s.text.trim()).filter(Boolean),
+                isPrivate: visibility === "private",
             }, image?.file ?? null);
             navigate("/");
         } catch (err) {
@@ -195,20 +198,30 @@ const NewRecipe = () => {
                         <h5 className="section-title">Details</h5>
                         {/* align-items-end keeps the boxes level when a label wraps to two lines */}
                         <div className="row g-2 align-items-end">
-                            <div className="col-12 col-sm-4">
+                            <div className="col-6 col-sm-3">
                                 <label htmlFor="recipe-prep" className="form-label small text-secondary mb-1">Prep time (mins)</label>
                                 <input id="recipe-prep" type="number" min="0" className="form-control"
                                        value={prepTime} onChange={e => setPrepTime(e.target.value)}/>
                             </div>
-                            <div className="col-12 col-sm-4">
+                            <div className="col-6 col-sm-3">
                                 <label htmlFor="recipe-cook" className="form-label small text-secondary mb-1">Cook time (mins)</label>
                                 <input id="recipe-cook" type="number" min="0" className="form-control"
                                        value={cookTime} onChange={e => setCookTime(e.target.value)}/>
                             </div>
-                            <div className="col-12 col-sm-4">
+                            <div className="col-6 col-sm-3">
                                 <label htmlFor="recipe-servings" className="form-label small text-secondary mb-1">Servings</label>
                                 <input id="recipe-servings" type="number" min="1" className="form-control"
                                        value={servings} onChange={e => setServings(e.target.value)}/>
+                            </div>
+                            {/* Private recipes are only for you; public ones show on Home for everyone.
+                                Can be changed later from the recipe's preview */}
+                            <div className="col-6 col-sm-3">
+                                <label htmlFor="recipe-visibility" className="form-label small text-secondary mb-1">Visibility</label>
+                                <select id="recipe-visibility" className="form-select"
+                                        value={visibility} onChange={e => setVisibility(e.target.value as "private" | "public")}>
+                                    <option value="private">Private</option>
+                                    <option value="public">Public</option>
+                                </select>
                             </div>
                         </div>
                     </div>

@@ -17,7 +17,10 @@ public final class RecipeRequests {
 	private RecipeRequests() {
 	}
 
-	/** New Recipe: everything but the picture, which comes as its own part of the upload. */
+	/**
+	 * New Recipe: everything but the picture, which comes as its own part of the
+	 * upload. isPrivate left out means private.
+	 */
 	public record CreateRecipeRequest(
 			@NotBlank(message = "Please enter a recipe title...")
 			@Size(max = 255, message = "That title is too long (255 characters at most)...")
@@ -37,7 +40,8 @@ public final class RecipeRequests {
 			List<@Valid @NotNull IngredientRequest> ingredients,
 			@Size(max = 100, message = "That's too many steps (100 at most)...")
 			List<@NotBlank(message = "Steps can't be empty...")
-				@Size(max = 5000, message = "That step is too long (5000 characters at most)...") String> steps) {
+				@Size(max = 5000, message = "That step is too long (5000 characters at most)...") String> steps,
+			Boolean isPrivate) {
 	}
 
 	/** One ingredient line; amount is null when left blank. */

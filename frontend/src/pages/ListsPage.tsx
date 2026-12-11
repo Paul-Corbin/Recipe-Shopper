@@ -69,6 +69,12 @@ const ListsPage = ({load, user}: ListsPageProps) => {
         reload();
     }
 
+    // Your recipe was deleted from its preview: close it and reload so its card goes away
+    function onPreviewDelete() {
+        setPreviewed(null);
+        reload();
+    }
+
     // A change saved in a recipe's preview: show it there, and reload so the cards match
     function onPreviewChange(recipe: Recipe) {
         setPreviewed(recipe);
@@ -123,7 +129,7 @@ const ListsPage = ({load, user}: ListsPageProps) => {
 
             {showNewList && <NewListForm onCreate={addList} onClose={() => setShowNewList(false)}/>}
             {previewed && <RecipePreview recipe={previewed} user={user} onChange={onPreviewChange}
-                                         onClose={() => setPreviewed(null)}/>}
+                                         onDelete={onPreviewDelete} onClose={() => setPreviewed(null)}/>}
         </main>
     )
 }

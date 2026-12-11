@@ -38,6 +38,12 @@ const BackendRecipePage = ({load, emptyMessage, user, cornerButton}: BackendReci
         setPage(1);
     }
 
+    // Your recipe was deleted from its preview: close it and reload so its card goes away
+    function onPreviewDelete() {
+        setPreviewed(null);
+        reload();
+    }
+
     // A change saved in the preview: show it there, and reload the page so the cards match
     // (on My Recipes, a removed recipe leaves the grid; the preview stays open to add it back)
     function onPreviewChange(recipe: Recipe) {
@@ -68,7 +74,7 @@ const BackendRecipePage = ({load, emptyMessage, user, cornerButton}: BackendReci
                 </div>
             )}
             {previewed && <RecipePreview recipe={previewed} user={user} onChange={onPreviewChange}
-                                         onClose={() => setPreviewed(null)}/>}
+                                         onDelete={onPreviewDelete} onClose={() => setPreviewed(null)}/>}
         </>
     )
 }

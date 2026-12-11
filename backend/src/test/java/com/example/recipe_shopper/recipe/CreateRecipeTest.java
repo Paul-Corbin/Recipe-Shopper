@@ -1,10 +1,12 @@
 package com.example.recipe_shopper.recipe;
 
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.hasSize;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -93,11 +95,11 @@ class CreateRecipeTest {
 		String id = String.valueOf(com.jayway.jsonpath.JsonPath.<Integer>read(create(paul, TACOS, png())
 				.andExpect(status().isCreated())
 				.andExpect(jsonPath("$.name").value("Fish Tacos"))
-				.andExpect(jsonPath("$.isPrivate").value(false))
+				.andExpect(jsonPath("$.isPrivate").value(true))
 				.andExpect(jsonPath("$.inMyRecipes").value(true))
 				.andReturn().getResponse().getContentAsString(), "$.id"));
 
-		mvc.perform(get("/api/recipes/" + id))
+		mvc.perform(get("/api/recipes/" + id).session(paul))
 				.andExpect(jsonPath("$.summary.description").value("Crispy and quick."))
 				.andExpect(jsonPath("$.summary.prepMinutes").value(15))
 				.andExpect(jsonPath("$.summary.servings").value(4))
@@ -109,9 +111,9 @@ class CreateRecipeTest {
 				.andExpect(jsonPath("$.steps[1]").value("Fill the tortillas."));
 		mvc.perform(get("/api/recipes/mine").session(paul))
 				.andExpect(jsonPath("$.items[0].name").value("Fish Tacos"));
-		mvc.perform(get("/api/recipes")).andExpect(jsonPath("$.items[0].name").value("Fish Tacos"));
+		mvc.perform(get("/api/recipes").session(paul)).andExpect(jsonPath("$.items[0].name").value("Fish Tacos"));
 
-		mvc.perform(get("/api/recipes/" + id + "/image"))
+		mvc.perform(get("/api/recipes/" + id + "/image").session(paul))
 				.andExpect(status().isOk())
 				.andExpect(content().contentType("image/png"))
 				.andExpect(content().bytes(PICTURE))
@@ -126,12 +128,53 @@ class CreateRecipeTest {
 	}
 
 	@Test
+	void newRecipesArePrivateUnlessPublicIsChosen() throws Exception {
+		String privateId = String.valueOf(com.jayway.jsonpath.JsonPath.<Integer>read(create(paul, "{\"name\": \"Toast\"}", null)
+				.andReturn().getResponse().getContentAsString(), "$.id"));
+		mvc.perform(get("/api/recipes/" + privateId)).andExpect(status().isNotFound());
+		mvc.perform(get("/api/recipes/" + privateId).session(ana)).andExpect(status().isNotFound());
+		mvc.perform(get("/api/recipes").session(ana)).andExpect(jsonPath("$.items", hasSize(0)));
+
+		create(paul, "{\"name\": \"Pancakes\", \"isPrivate\": false}", null)
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.isPrivate").value(false));
+		mvc.perform(get("/api/recipes").session(ana)).andExpect(jsonPath("$.items[*].name").value(contains("Pancakes")));
+	}
+
+	@Test
+	void theOwnerCanDeleteARecipeAndItLeavesEveryList() throws Exception {
+		String id = String.valueOf(com.jayway.jsonpath.JsonPath.<Integer>read(
+				create(paul, "{\"name\": \"Pancakes\", \"isPrivate\": false, \"steps\": [\"Flip.\"]}", png())
+						.andReturn().getResponse().getContentAsString(), "$.id"));
+		// Ana keeps it in her My Recipes and one of her lists
+		mvc.perform(withCsrf(put("/api/recipes/mine/" + id)).session(ana)).andExpect(status().isNoContent());
+		String listId = String.valueOf(com.jayway.jsonpath.JsonPath.<Integer>read(mvc.perform(withCsrf(post("/api/lists"))
+						.session(ana).contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Brunch\"}"))
+				.andReturn().getResponse().getContentAsString(), "$.id"));
+		mvc.perform(withCsrf(put("/api/lists/" + listId + "/recipes/" + id)).session(ana))
+				.andExpect(status().isNoContent());
+
+		mvc.perform(withCsrf(delete("/api/recipes/" + id)).session(ana))
+				.andExpect(status().isForbidden())
+				.andExpect(jsonPath("$.message").value("Only the recipe's owner can delete it..."));
+		mvc.perform(withCsrf(delete("/api/recipes/" + id))).andExpect(status().isUnauthorized());
+
+		mvc.perform(withCsrf(delete("/api/recipes/" + id)).session(paul)).andExpect(status().isNoContent());
+		mvc.perform(get("/api/recipes/" + id).session(paul)).andExpect(status().isNotFound());
+		mvc.perform(get("/api/recipes/" + id + "/image").session(paul)).andExpect(status().isNotFound());
+		mvc.perform(get("/api/recipes/mine").session(paul)).andExpect(jsonPath("$.items", hasSize(0)));
+		mvc.perform(get("/api/recipes/mine").session(ana)).andExpect(jsonPath("$.items", hasSize(0)));
+		// Ana's list stays, empty
+		mvc.perform(get("/api/lists/" + listId).session(ana))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.recipeCount").value(0));
+		mvc.perform(withCsrf(delete("/api/recipes/" + id)).session(paul)).andExpect(status().isNotFound());
+	}
+
+	@Test
 	void privateRecipesPicturesAreOnlyForTheirOwner() throws Exception {
 		String id = String.valueOf(com.jayway.jsonpath.JsonPath.<Integer>read(create(paul, TACOS, png())
 				.andReturn().getResponse().getContentAsString(), "$.id"));
-		mvc.perform(withCsrf(patch("/api/recipes/" + id)).session(paul)
-						.contentType(MediaType.APPLICATION_JSON).content("{\"isPrivate\":true}"))
-				.andExpect(status().isOk());
 		mvc.perform(get("/api/recipes/" + id + "/image")).andExpect(status().isNotFound());
 		mvc.perform(get("/api/recipes/" + id + "/image").session(ana)).andExpect(status().isNotFound());
 		mvc.perform(get("/api/recipes/" + id + "/image").session(paul)).andExpect(status().isOk());

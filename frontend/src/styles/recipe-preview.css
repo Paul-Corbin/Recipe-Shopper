@@ -93,3 +93,11 @@
 .recipe-preview .list-checklist a {
     color: #e37c49;
 }
+
+/* "Delete this recipe?" box, in place of the buttons until answered */
+.recipe-preview .delete-confirm {
+    border: 1px solid rgb(220 53 69 / 0.4);
+    background-color: rgb(220 53 69 / 0.06);
+    border-radius: 12px;
+    padding: 14px 16px;
+}

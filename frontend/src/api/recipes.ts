@@ -100,6 +100,11 @@ export async function setRecipePrivate(recipeId: string, isPrivate: boolean): Pr
         {method: "PATCH", body: {isPrivate}}));
 }
 
+// Deletes your own recipe for good (it also leaves every list it was in)
+export function deleteRecipe(recipeId: string): Promise<void> {
+    return apiRequest<void>(`/recipes/${encodeURIComponent(recipeId)}`, {method: "DELETE"});
+}
+
 // What New Recipe sends (CreateRecipeRequest in the backend); blank fields are null
 export interface NewRecipeInput {
     name: string;
@@ -109,6 +114,8 @@ export interface NewRecipeInput {
     servings: number | null;
     ingredients: {amount: number | null, size: string, name: string, prep: string}[];
     steps: string[];
+    // New recipes are private (only for you) unless Public is chosen
+    isPrivate: boolean;
 }
 
 // Pictures the backend accepts, and how big they can be

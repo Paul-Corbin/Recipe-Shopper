@@ -7,6 +7,7 @@ import java.util.Set;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -50,4 +51,9 @@ public interface RecipeListRepository extends JpaRepository<RecipeList, Long> {
 			select l.id from RecipeList l join l.recipes r
 			where l.owner.id = :ownerId and l.kind is null and r.id = :recipeId""")
 	Set<Long> findOwnListIdsContaining(@Param("ownerId") Long ownerId, @Param("recipeId") Long recipeId);
+
+	/** Takes a recipe out of every list, anyone's (hidden ones too), before it's deleted. */
+	@Modifying(flushAutomatically = true)
+	@Query(value = "delete from recipe_list_recipes where recipe_id = :recipeId", nativeQuery = true)
+	int removeFromAllLists(@Param("recipeId") Long recipeId);
 }
