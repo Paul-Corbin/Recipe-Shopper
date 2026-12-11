@@ -1,0 +1,86 @@
+package com.example.recipe_shopper;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
+import org.springframework.data.domain.Pageable;
+
+import com.example.recipe_shopper.list.RecipeList;
+import com.example.recipe_shopper.list.RecipeListRepository;
+import com.example.recipe_shopper.recipe.Ingredient;
+import com.example.recipe_shopper.recipe.Recipe;
+import com.example.recipe_shopper.recipe.RecipeRepository;
+import com.example.recipe_shopper.user.User;
+import com.example.recipe_shopper.user.UserRepository;
+
+@DataJpaTest
+class DataModelTest {
+
+	@Autowired private TestEntityManager em;
+	@Autowired private UserRepository users;
+	@Autowired private RecipeRepository recipes;
+	@Autowired private RecipeListRepository lists;
+
+	@Test
+	void recipeKeepsIngredientsAndStepsInOrder() {
+		User paul = em.persist(new User("paul", "paul@example.com", "hash"));
+		Recipe recipe = new Recipe(paul, "Garlic Chicken Pasta");
+		recipe.setPrepMinutes(20);
+		recipe.getIngredients().add(new Ingredient(new BigDecimal("1.5"), "cloves", "garlic", "minced"));
+		recipe.getIngredients().add(new Ingredient(null, "", "salt", "to taste"));
+		recipe.getSteps().add("Boil the pasta.");
+		recipe.getSteps().add("Cook the chicken.");
+		Long id = em.persistAndFlush(recipe).getId();
+		em.clear();
+
+		Recipe loaded = recipes.findById(id).orElseThrow();
+		assertThat(loaded.getIngredients()).extracting(Ingredient::getName).containsExactly("garlic", "salt");
+		assertThat(loaded.getIngredients().get(0).getAmount()).isEqualByComparingTo("1.5");
+		assertThat(loaded.getIngredients().get(1).getAmount()).isNull();
+		assertThat(loaded.getSteps()).containsExactly("Boil the pasta.", "Cook the chicken.");
+		assertThat(loaded.getCreatedAt()).isNotNull();
+		assertThat(recipes.findByOwnerId(paul.getId(), Pageable.unpaged())).hasSize(1);
+	}
+
+	@Test
+	void listsSavedListsAndDiscover() {
+		User paul = em.persist(new User("paul", "paul@example.com", "hash"));
+		User ana = em.persist(new User("ana", "ana@example.com", "hash"));
+		Recipe tacos = em.persist(new Recipe(ana, "Fish Tacos"));
+		Recipe soup = em.persist(new Recipe(ana, "Lentil Soup"));
+
+		RecipeList favorites = new RecipeList(paul, "Paul's Favorites");
+		favorites.setFavorites(true);
+		favorites.getRecipes().add(soup);
+		em.persist(favorites);
+		em.persist(new RecipeList(paul, "Another"));
+
+		RecipeList weeknight = new RecipeList(ana, "Weeknight Dinners");
+		weeknight.setPrivate(false);
+		weeknight.getRecipes().add(tacos);
+		weeknight.getRecipes().add(soup);
+		em.persist(weeknight);
+		em.persist(new RecipeList(ana, "Secret Weeknight Stuff"));
+
+		paul.getSavedLists().add(weeknight);
+		em.flush();
+		em.clear();
+
+		assertThat(lists.findByOwnerIdOrderByFavoritesDescNameAsc(paul.getId()))
+				.extracting(RecipeList::getName).containsExactly("Paul's Favorites", "Another");
+		assertThat(lists.findByOwnerIdAndFavoritesTrue(paul.getId())).isPresent();
+		assertThat(lists.findByPrivateListFalseAndOwnerIdNotAndNameContainingIgnoreCase(
+				paul.getId(), "weeknight", Pageable.unpaged()))
+				.extracting(RecipeList::getName).containsExactly("Weeknight Dinners");
+		assertThat(lists.findById(weeknight.getId()).orElseThrow().getRecipes())
+				.extracting(Recipe::getName).containsExactly("Fish Tacos", "Lentil Soup");
+		assertThat(users.findByUsername("paul").orElseThrow().getSavedLists())
+				.extracting(RecipeList::getName).containsExactly("Weeknight Dinners");
+		assertThat(users.existsByEmailIgnoreCase("ANA@example.com")).isTrue();
+	}
+}
