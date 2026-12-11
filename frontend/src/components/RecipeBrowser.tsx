@@ -2,6 +2,7 @@ import type {ReactNode} from 'react'
 import RecipeList from './RecipeList.tsx'
 import Pager from './Pager.tsx'
 import type {Recipe} from './Recipe.ts'
+import type {RecipeSort} from '../api/recipes.ts'
 
 type RecipeBrowserProps = {
     // Search box text, and what to do when it changes
@@ -16,11 +17,15 @@ type RecipeBrowserProps = {
     message?: string;
     // Optional button for the top left corner
     cornerButton?: ReactNode;
+    // Optional sort menu beside the search box; left out, there's none
+    sort?: RecipeSort;
+    onSortChange?: (sort: RecipeSort) => void;
 };
 
-// The look of a recipe page: title search box, recipe grid (or a message) and page buttons.
-// RecipePage fills it from recipes it's given; DiscoverRecipes fills it from the backend.
-const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPageChange, message, cornerButton}: RecipeBrowserProps) => {
+// The look of a recipe page: title search box (with an optional sort menu), recipe grid (or a message)
+// and page buttons. RecipePage fills it from recipes it's given; BackendRecipePage fills it from the backend.
+const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPageChange, message, cornerButton,
+                           sort, onSortChange}: RecipeBrowserProps) => {
     return (
         // Full-width Bootstrap container with vertical padding; position-relative lets a corner button sit in the top left
         <main className="container-fluid py-3 position-relative">
@@ -33,6 +38,15 @@ const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPage
                 <span className="input-group-text"><i className="bi bi-search"/></span>
                 <input type="search" className="form-control" placeholder="Search recipes..." aria-label="Search recipes by title"
                        value={search} onChange={e => onSearchChange(e.target.value)}/>
+                {/* Sort by recipe age or by name */}
+                {sort && onSortChange && (
+                    <select className="form-select flex-grow-0 w-auto" aria-label="Sort recipes"
+                            value={sort} onChange={e => onSortChange(e.target.value as RecipeSort)}>
+                        <option value="newest">Newest</option>
+                        <option value="oldest">Oldest</option>
+                        <option value="name">A to Z</option>
+                    </select>
+                )}
             </div>
 
             {message

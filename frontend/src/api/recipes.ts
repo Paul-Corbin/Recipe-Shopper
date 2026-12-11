@@ -45,10 +45,30 @@ function toRecipe(summary: RecipeSummary): Recipe {
     };
 }
 
-// One page of all recipes, newest first; search keeps those whose name contains it (any case)
-export async function fetchRecipes(page: number, size: number, search: string): Promise<Page<Recipe>> {
-    const params = new URLSearchParams({page: String(page), size: String(size)});
+// How recipe pages can be sorted: by recipe age (newest or oldest first) or by name (A to Z)
+export type RecipeSort = "newest" | "oldest" | "name";
+
+// Loads one page of recipes; search keeps those whose name contains it (any case)
+export type RecipeLoader = (page: number, size: number, search: string, sort: RecipeSort) => Promise<Page<Recipe>>;
+
+async function fetchPage(path: string, page: number, size: number, search: string, sort: RecipeSort): Promise<Page<Recipe>> {
+    const params = new URLSearchParams({page: String(page), size: String(size), sort});
     if (search) params.set("search", search);
-    const result = await apiRequest<Page<RecipeSummary>>(`/recipes?${params}`);
+    const result = await apiRequest<Page<RecipeSummary>>(`${path}?${params}`);
     return {...result, items: result.items.map(toRecipe)};
+}
+
+// Every recipe (Home)
+export const fetchRecipes: RecipeLoader = (page, size, search, sort) => fetchPage("/recipes", page, size, search, sort);
+
+// The signed-in user's My Recipes: recipes they made plus others they added
+export const fetchMyRecipes: RecipeLoader = (page, size, search, sort) => fetchPage("/recipes/mine", page, size, search, sort);
+
+// Add any recipe to My Recipes, or take one out (the recipe itself stays)
+export function addToMyRecipes(recipeId: string): Promise<void> {
+    return apiRequest<void>(`/recipes/mine/${encodeURIComponent(recipeId)}`, {method: "PUT"});
+}
+
+export function removeFromMyRecipes(recipeId: string): Promise<void> {
+    return apiRequest<void>(`/recipes/mine/${encodeURIComponent(recipeId)}`, {method: "DELETE"});
 }

@@ -1,15 +1,18 @@
 package com.example.recipe_shopper;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.data.domain.Pageable;
 
+import com.example.recipe_shopper.list.ListKind;
 import com.example.recipe_shopper.list.RecipeList;
 import com.example.recipe_shopper.list.RecipeListRepository;
 import com.example.recipe_shopper.recipe.Ingredient;
@@ -71,16 +74,46 @@ class DataModelTest {
 		em.flush();
 		em.clear();
 
-		assertThat(lists.findByOwnerIdOrderByFavoritesDescNameAsc(paul.getId()))
+		assertThat(lists.findByOwnerIdAndKindIsNullOrderByFavoritesDescNameAsc(paul.getId()))
 				.extracting(RecipeList::getName).containsExactly("Paul's Favorites", "Another");
 		assertThat(lists.findByOwnerIdAndFavoritesTrue(paul.getId())).isPresent();
-		assertThat(lists.findByPrivateListFalseAndOwnerIdNotAndNameContainingIgnoreCase(
+		assertThat(lists.findByPrivateListFalseAndKindIsNullAndOwnerIdNotAndNameContainingIgnoreCase(
 				paul.getId(), "weeknight", Pageable.unpaged()))
 				.extracting(RecipeList::getName).containsExactly("Weeknight Dinners");
 		assertThat(lists.findById(weeknight.getId()).orElseThrow().getRecipes())
-				.extracting(Recipe::getName).containsExactly("Fish Tacos", "Lentil Soup");
+				.extracting(Recipe::getName).containsExactlyInAnyOrder("Fish Tacos", "Lentil Soup");
 		assertThat(users.findByUsername("paul").orElseThrow().getSavedLists())
 				.extracting(RecipeList::getName).containsExactly("Weeknight Dinners");
 		assertThat(users.existsByEmailIgnoreCase("ANA@example.com")).isTrue();
+	}
+
+	@Test
+	void hiddenListsStayOffMyListsAndDiscoverAndThereIsOnePerKind() {
+		User paul = em.persist(new User("paul", "paul@example.com", "hash"));
+		User ana = em.persist(new User("ana", "ana@example.com", "hash"));
+		Recipe soup = em.persist(new Recipe(ana, "Lentil Soup"));
+		RecipeList anasRecipes = RecipeList.hidden(ana, ListKind.MY_RECIPES);
+		anasRecipes.setPrivate(false);
+		anasRecipes.getRecipes().add(soup);
+		anasRecipes.getRecipes().add(soup);
+		em.persist(anasRecipes);
+		em.persist(new RecipeList(ana, "Soups"));
+		em.persist(new RecipeList(ana, "Stews"));
+		em.flush();
+		em.clear();
+
+		assertThat(lists.findByOwnerIdAndKindIsNullOrderByFavoritesDescNameAsc(ana.getId()))
+				.extracting(RecipeList::getName).containsExactly("Soups", "Stews");
+		assertThat(lists.findByPrivateListFalseAndKindIsNullAndOwnerIdNotAndNameContainingIgnoreCase(
+				paul.getId(), "", Pageable.unpaged())).isEmpty();
+		RecipeList found = lists.findByOwnerIdAndKind(ana.getId(), ListKind.MY_RECIPES).orElseThrow();
+		assertThat(found.getRecipes()).hasSize(1);
+		assertThat(recipes.findInHiddenList(ana.getId(), ListKind.MY_RECIPES, "SOUP", Pageable.unpaged())).hasSize(1);
+		assertThat(recipes.findInHiddenList(paul.getId(), ListKind.MY_RECIPES, "", Pageable.unpaged())).isEmpty();
+
+		// A second My Recipes for the same user is refused by the database
+		User anaAgain = em.find(User.class, ana.getId());
+		assertThatThrownBy(() -> em.persistAndFlush(RecipeList.hidden(anaAgain, ListKind.MY_RECIPES)))
+				.isInstanceOf(org.hibernate.exception.ConstraintViolationException.class);
 	}
 }

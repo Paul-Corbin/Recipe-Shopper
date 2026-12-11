@@ -13,12 +13,15 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.example.recipe_shopper.list.ListKind;
+import com.example.recipe_shopper.list.RecipeList;
+import com.example.recipe_shopper.list.RecipeListRepository;
 import com.example.recipe_shopper.user.User;
 import com.example.recipe_shopper.user.UserRepository;
 
 /**
  * Development only: when app.sample-data is true and there are no recipes yet,
- * adds the same 103 pretend recipes the frontend used to have built in
+ * adds the same 103 pretend recipes the frontend used to have built in, in the owner's My Recipes
  * (frontend/src/data/sampleRecipes.ts), owned by a "sample_chef" user nobody can sign in as.
  */
 @Component
@@ -34,11 +37,14 @@ public class SampleRecipes implements ApplicationRunner {
 	private final RecipeRepository recipes;
 	private final UserRepository users;
 	private final PasswordEncoder passwordEncoder;
+	private final RecipeListRepository lists;
 
-	public SampleRecipes(RecipeRepository recipes, UserRepository users, PasswordEncoder passwordEncoder) {
+	public SampleRecipes(RecipeRepository recipes, UserRepository users, PasswordEncoder passwordEncoder,
+			RecipeListRepository lists) {
 		this.recipes = recipes;
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
+		this.lists = lists;
 	}
 
 	@Override
@@ -68,6 +74,11 @@ public class SampleRecipes implements ApplicationRunner {
 		samples.add(recipe(chef, "Slow-Roasted Garlic and Rosemary Chicken Thighs with Crispy Smashed Potatoes and Lemon Herb Gravy",
 				"A long-named test recipe: roasted chicken thighs with smashed potatoes and gravy.", 20, 60));
 		recipes.saveAll(samples);
+		// Like any user's own recipes, they go in the chef's My Recipes
+		RecipeList chefsRecipes = lists.findByOwnerIdAndKind(chef.getId(), ListKind.MY_RECIPES)
+				.orElseGet(() -> RecipeList.hidden(chef, ListKind.MY_RECIPES));
+		chefsRecipes.getRecipes().addAll(samples);
+		lists.save(chefsRecipes);
 		log.info("Added {} sample recipes (app.sample-data=true)", samples.size());
 	}
 

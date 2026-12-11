@@ -88,4 +88,18 @@ class RecipeControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.items", hasSize(0)));
 	}
+
+	@Test
+	void sortByOldestOrName() throws Exception {
+		mvc.perform(get("/api/recipes").param("sort", "oldest"))
+				.andExpect(jsonPath("$.items[0].name").value("Recipe 1"));
+		// A to Z as text: "Recipe 1", "Recipe 10", "Recipe 11", ...
+		mvc.perform(get("/api/recipes").param("sort", "name"))
+				.andExpect(jsonPath("$.items[0].name").value("Recipe 1"))
+				.andExpect(jsonPath("$.items[1].name").value("Recipe 10"));
+		mvc.perform(get("/api/recipes").param("sort", "NEWEST"))
+				.andExpect(jsonPath("$.items[0].name").value("Recipe 40 Soup"));
+		mvc.perform(get("/api/recipes").param("sort", "sideways"))
+				.andExpect(status().isBadRequest());
+	}
 }

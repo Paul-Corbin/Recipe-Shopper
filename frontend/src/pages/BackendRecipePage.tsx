@@ -1,9 +1,9 @@
 import {useEffect, useState} from 'react'
 import RecipeBrowser from '../components/RecipeBrowser.tsx'
-import {fetchRecipes, type Page} from '../api/recipes.ts'
+import type {Page, RecipeLoader, RecipeSort} from '../api/recipes.ts'
 import type {Recipe} from '../components/Recipe.ts'
 
-// Recipes per page on Home (the same as the other recipe pages)
+// Recipes per page (the same as the other recipe pages)
 const PAGE_SIZE = 18;
 // Wait this long after typing stops before searching, so each key press doesn't ask the backend
 const SEARCH_DELAY_MS = 300;
@@ -13,18 +13,27 @@ type Result =
     | {key: string, page: Page<Recipe>}
     | {key: string, error: string};
 
-// Home (Discover Recipes): every recipe, newest first, 18 at a time from the backend;
-// the search box searches recipe titles on the backend too
-const DiscoverRecipes = () => {
+type BackendRecipePageProps = {
+    // Loads one page from the backend, e.g. fetchRecipes (Home) or fetchMyRecipes (My Recipes).
+    // Pass a function that stays the same between renders (like those), or it reloads every render.
+    load: RecipeLoader;
+    // Shown when there are no recipes at all (no search)
+    emptyMessage: string;
+};
+
+// A recipe page filled from the backend, 18 at a time: Home and My Recipes.
+// Searching, sorting and paging all happen on the backend.
+const BackendRecipePage = ({load, emptyMessage}: BackendRecipePageProps) => {
     // What's typed in the search box, and the search actually sent (after typing stops)
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
     const [page, setPage] = useState(1);
+    const [sort, setSort] = useState<RecipeSort>("newest");
     const [result, setResult] = useState<Result | null>(null);
     // Bumped by "Try again" to ask for the same page again
     const [attempt, setAttempt] = useState(0);
 
-    const requestKey = `${page}|${query}|${attempt}`;
+    const requestKey = `${page}|${query}|${sort}|${attempt}`;
 
     // Typing stopped: search for the new text, from page 1
     useEffect(() => {
@@ -37,16 +46,22 @@ const DiscoverRecipes = () => {
         return () => clearTimeout(timer);
     }, [search, query]);
 
-    // Ask the backend for the current page; an answer that arrives after the page or search changed is dropped
+    // Ask the backend for the current page; an answer that arrives after the page, search or sort changed is dropped
     useEffect(() => {
         let current = true;
-        fetchRecipes(page, PAGE_SIZE, query)
+        load(page, PAGE_SIZE, query, sort)
             .then(found => { if (current) setResult({key: requestKey, page: found}); })
             .catch(err => {
                 if (current) setResult({key: requestKey, error: err instanceof Error ? err.message : "Couldn't load recipes..."});
             });
         return () => { current = false; };
-    }, [page, query, requestKey]);
+    }, [load, page, query, sort, requestKey]);
+
+    // A new sort starts back on page 1
+    function changeSort(newSort: RecipeSort) {
+        setSort(newSort);
+        setPage(1);
+    }
 
     // Switch page and jump back to the top
     function changePage(newPage: number) {
@@ -62,13 +77,13 @@ const DiscoverRecipes = () => {
     let message: string | undefined;
     if (failed) message = failed;
     else if (firstLoad) message = "Loading recipes...";
-    else if (loaded && loaded.totalItems === 0) message = query ? `No recipes match "${query}".` : "No recipes here yet.";
+    else if (loaded && loaded.totalItems === 0) message = query ? `No recipes match "${query}".` : emptyMessage;
 
     return (
         <>
             <RecipeBrowser search={search} onSearchChange={setSearch} recipes={loaded?.items ?? []}
                            page={page} pageCount={loaded?.totalPages ?? 0} onPageChange={changePage}
-                           message={message}/>
+                           message={message} sort={sort} onSortChange={changeSort}/>
             {failed && (
                 <div className="text-center">
                     <button type="button" className="btn btn-outline-light btn-sm" onClick={() => setAttempt(a => a + 1)}>
@@ -79,4 +94,4 @@ const DiscoverRecipes = () => {
         </>
     )
 }
-export default DiscoverRecipes;
+export default BackendRecipePage;

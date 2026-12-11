@@ -2,18 +2,17 @@ import {useEffect, useState} from 'react'
 import {BrowserRouter, Navigate, Routes, Route} from 'react-router-dom';
 import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
-import RecipePage from "./pages/RecipePage";
-import DiscoverRecipes from "./pages/DiscoverRecipes";
+import BackendRecipePage from "./pages/BackendRecipePage";
 import Account from "./pages/Account";
 import ListsPage from "./pages/ListsPage";
 import ListPage from "./pages/ListPage";
 import NewRecipe from "./pages/NewRecipe";
-import {sampleRecipes} from "./data/sampleRecipes";
 import {sampleLists} from "./data/sampleLists";
 import {sampleUser} from "./data/sampleUser";
 import type {Recipe} from "./components/Recipe.ts";
 import type {RecipeCollection} from "./components/RecipeCollection.ts";
 import {getCurrentUser, signOut as apiSignOut, type CurrentUser} from "./api/auth.ts";
+import {fetchMyRecipes, fetchRecipes} from "./api/recipes.ts";
 
 function App() {
   // The signed-in user (null = signed out), shared by the side menu and the page guards.
@@ -36,13 +35,9 @@ function App() {
     setUser(null);
   }
 
-  // My Recipes: the samples plus any saved on the New Recipe page (stand-in until My Recipes and
-  // New Recipe use the backend; saved recipes are gone after a page reload). Home loads from the backend.
-  const [recipes, setRecipes] = useState<Recipe[]>(sampleRecipes);
-
-  // New recipes go first so they show at the top of My Recipes
+  // New Recipe doesn't save to the backend yet (the next step), so its recipes don't show on Home or My Recipes
   function addRecipe(recipe: Recipe) {
-    setRecipes(current => [recipe, ...current]);
+    console.log("New recipe (not saved yet):", recipe.name);
   }
 
   // All recipe lists: the samples plus any made with New List (stand-in until the backend is ready;
@@ -74,9 +69,6 @@ function App() {
     setSavedListIds(current => current.includes(listId) ? current.filter(id => id !== listId) : [...current, listId]);
   }
 
-  // My Recipes: the recipes the signed-in user added
-  const myRecipes = recipes.filter(recipe => recipe.userId === sampleUser.id);
-
   // My Lists: the signed-in user's own lists. Discover Lists: every public list, from anyone.
   // (My Lists also shows other users' lists you saved, as long as they're still public)
   const myLists = lists.filter(list => list.userId === sampleUser.id
@@ -107,12 +99,13 @@ function App() {
         <Menu signedIn={signedIn} onSignIn={setUser} onSignOut={signOut} lists={openableLists}/>
         <Routes>
             <Route path = "/">
-                {/* Home: every recipe, 18 at a time from the backend */}
-                <Route index element={<DiscoverRecipes/>}/>
+                {/* Home: every recipe, 18 at a time from the backend. My Recipes (below) is the same page, filled
+                    from the user's My Recipes instead; the keys give each its own search, sort and page number */}
+                <Route index element={<BackendRecipePage key="discover-recipes" load={fetchRecipes} emptyMessage="No recipes here yet."/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>
-                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><RecipePage key="my-recipes" recipes={myRecipes}/></RequireSignIn>}/>
+                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><BackendRecipePage key="my-recipes" load={fetchMyRecipes} emptyMessage="No recipes in My Recipes yet."/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
                 <Route path="discover-lists" element={listsPage("discover-lists", publicLists)}/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}

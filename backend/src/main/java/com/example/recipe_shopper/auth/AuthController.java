@@ -23,6 +23,7 @@ import com.example.recipe_shopper.api.ApiException;
 import com.example.recipe_shopper.auth.AuthRequests.CurrentUser;
 import com.example.recipe_shopper.auth.AuthRequests.SignInRequest;
 import com.example.recipe_shopper.auth.AuthRequests.SignUpRequest;
+import com.example.recipe_shopper.recipe.MyRecipes;
 import com.example.recipe_shopper.user.User;
 import com.example.recipe_shopper.user.UserRepository;
 
@@ -42,13 +43,15 @@ public class AuthController {
 	private final PasswordEncoder passwordEncoder;
 	private final AuthenticationManager authenticationManager;
 	private final SignInSessions sessions;
+	private final MyRecipes myRecipes;
 
 	public AuthController(UserRepository users, PasswordEncoder passwordEncoder,
-			AuthenticationManager authenticationManager, SignInSessions sessions) {
+			AuthenticationManager authenticationManager, SignInSessions sessions, MyRecipes myRecipes) {
 		this.users = users;
 		this.passwordEncoder = passwordEncoder;
 		this.authenticationManager = authenticationManager;
 		this.sessions = sessions;
+		this.myRecipes = myRecipes;
 	}
 
 	/** Makes sure the XSRF-TOKEN cookie is set; the frontend calls this before its first POST if needed. */
@@ -100,6 +103,7 @@ public class AuthController {
 			// Someone took the username or email at the same moment
 			throw new ApiException(HttpStatus.CONFLICT, "That username or email is taken...");
 		}
+		myRecipes.create(user);
 		UserPrincipal principal = UserPrincipal.of(user);
 		Authentication authentication = UsernamePasswordAuthenticationToken.authenticated(
 				principal, null, principal.getAuthorities());
