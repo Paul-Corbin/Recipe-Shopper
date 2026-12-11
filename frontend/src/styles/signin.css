@@ -60,3 +60,29 @@
     font-size: inherit;
     font-weight: bold;
 }
+
+/* Sign In, Create Account and Forgot panels in the app's dark theme. data-bs-theme="dark" on the panel gives
+   Bootstrap's dark text boxes, checkbox and a white X; these add the charcoal panel and the app's orange */
+.signin .wrapper.auth-panel {
+    background-color: #2b2b2b;
+    color: #ffffff;
+    border: 1px solid rgb(255 255 255 / 0.15);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+.signin .auth-panel .form-control:focus,
+.signin .auth-panel .form-check-input:focus {
+    border-color: #e69c64;
+    box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.3);
+}
+/* Lighter orange links and red errors, easier to read on the dark panel */
+.signin .auth-panel .forgot,
+.signin .auth-panel .signup-link {
+    color: #e69c64;
+}
+.signin .auth-panel .forgot:hover,
+.signin .auth-panel .signup-link:hover {
+    color: #f0a77d;
+}
+.signin .auth-panel .text-danger {
+    color: #ff8a80 !important;
+}
