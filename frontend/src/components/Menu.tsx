@@ -2,7 +2,9 @@ import {useEffect, useState} from "react";
 import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
+import ThemeToggle from "./ThemeToggle.tsx";
 import type {CurrentUser} from "../api/auth.ts";
+import type {Theme} from "../theme.ts";
 import {SIGNED_OUT_EVENT} from "../api/client.ts";
 
 type MenuItemProps = {
@@ -47,9 +49,12 @@ type MenuProps = {
     onSignOut: () => Promise<void>;
     // The list whose page was opened last, for showing its name as the side menu title on that page
     openList: {id: string, name: string} | null;
+    // The light or dark theme, and the top bar's switch for it
+    theme: Theme;
+    onToggleTheme: () => void;
 };
 
-const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
+const Menu = ({signedIn, onSignIn, onSignOut, openList, theme, onToggleTheme}: MenuProps) => {
     const navigate = useNavigate();
     const {pathname} = useLocation();
     // On a list's page, its name (once the page has loaded it)
@@ -98,7 +103,7 @@ const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
 
     return (
         <>
-            {/* Top bar: hamburger button opens the side menu */}
+            {/* Top bar: hamburger button opens the side menu; the light/dark switch sits on the right */}
             <nav className="navbar menu fixed-top px-2">
                 <button
                     className="navbar-toggler border-0 shadow-none"
@@ -112,6 +117,7 @@ const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
                 </button>
                 {/* App title links back to the recipe list */}
                 <Link to="/" className="navbar-brand me-auto ms-2">Recipe Shopper</Link>
+                <ThemeToggle theme={theme} onToggle={onToggleTheme}/>
             </nav>
 
             {/* Side menu: slides in from the left */}

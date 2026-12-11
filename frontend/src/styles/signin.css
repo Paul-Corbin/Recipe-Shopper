@@ -12,9 +12,12 @@
     justify-content: center;
 }
 
-/* Sign-in panel, about 300px wide */
+/* Pop-up panel (Sign In, New List, recipe preview...), about 300px wide, in the theme's panel colors */
 .signin .wrapper {
-    background-color: #e6e6e6;
+    background-color: var(--app-panel-bg);
+    color: var(--app-text);
+    border: 1px solid var(--app-panel-border);
+    box-shadow: var(--app-panel-shadow);
     width: 300px;
     max-width: calc(100% - 32px);
     padding: 24px;
@@ -33,7 +36,16 @@
 .signin .forgot,
 .signin .signup-link {
     font-size: 0.85rem;
-    color: #e37c49;
+    color: var(--app-accent-text);
+}
+.signin .forgot:hover,
+.signin .signup-link:hover {
+    color: var(--app-accent-text-hover);
+}
+
+/* Error text, easy to read in both themes */
+.signin .text-danger {
+    color: var(--app-error) !important;
 }
 
 /* "Keep me signed in" checkbox in the app's orange when ticked */
@@ -61,29 +73,3 @@
     font-weight: bold;
 }
 
-/* Pop-up panels in the app's dark theme (Sign In, Create Account, Forgot and the recipe preview): add
-   class="dark-panel" and data-bs-theme="dark" to the panel. The attribute gives Bootstrap's dark text boxes,
-   checkboxes, light grey secondary text and a white X; these add the charcoal panel and the app's orange */
-.signin .wrapper.dark-panel {
-    background-color: #2b2b2b;
-    color: #ffffff;
-    border: 1px solid rgb(255 255 255 / 0.15);
-    box-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
-}
-.signin .dark-panel .form-control:focus,
-.signin .dark-panel .form-check-input:focus {
-    border-color: #e69c64;
-    box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.3);
-}
-/* Lighter orange links and red errors, easier to read on the dark panel */
-.signin .dark-panel .forgot,
-.signin .dark-panel .signup-link {
-    color: #e69c64;
-}
-.signin .dark-panel .forgot:hover,
-.signin .dark-panel .signup-link:hover {
-    color: #f0a77d;
-}
-.signin .dark-panel .text-danger {
-    color: #ff8a80 !important;
-}

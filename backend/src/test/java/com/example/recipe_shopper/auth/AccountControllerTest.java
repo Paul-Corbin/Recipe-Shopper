@@ -84,6 +84,21 @@ class AccountControllerTest {
 	}
 
 	@Test
+	void themeIsSavedWithTheAccount() throws Exception {
+		MockHttpSession session = signInPaul();
+		mvc.perform(get("/api/auth/me").session(session)).andExpect(jsonPath("$.theme").doesNotExist());
+		mvc.perform(RealCsrf.json(mvc, patch("/api/account"), "{\"theme\":\"light\"}").session(session))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.theme").value("light"))
+				.andExpect(jsonPath("$.username").value("paul"));
+		// A new sign-in (e.g. another browser) gets it back
+		mvc.perform(get("/api/auth/me").session(signInPaul())).andExpect(jsonPath("$.theme").value("light"));
+		mvc.perform(RealCsrf.json(mvc, patch("/api/account"), "{\"theme\":\"purple\"}").session(session))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("The theme must be light or dark..."));
+	}
+
+	@Test
 	void changingOnlyTheCapitalsOfYourOwnUsernameIsAllowed() throws Exception {
 		mvc.perform(RealCsrf.json(mvc, patch("/api/account"), "{\"username\":\"Paul\"}").session(signInPaul()))
 				.andExpect(status().isOk())

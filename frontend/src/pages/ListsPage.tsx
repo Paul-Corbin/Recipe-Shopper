@@ -128,14 +128,14 @@ const ListsPage = ({load, user}: ListsPageProps) => {
             {actionError && <p className="text-center text-danger" role="alert">{actionError}</p>}
 
             {message
-                ? <p className="text-center text-white-50">{message}</p>
+                ? <p className="text-center text-body-secondary">{message}</p>
                 : lists.map(list => (
                     <ListSection key={list.id} id={list.id} recipes={list.recipes} onOpen={setPreviewed}
                                  {...listButtonProps(list, actions)}/>
                 ))}
             {error && (
                 <div className="text-center">
-                    <button type="button" className="btn btn-outline-light btn-sm" onClick={reload}>Try again</button>
+                    <button type="button" className="btn btn-app-outline btn-sm" onClick={reload}>Try again</button>
                 </div>
             )}
             <Pager page={page} pageCount={loaded?.totalPages ?? 0} onChange={changePage}/>
@@ -145,7 +145,7 @@ const ListsPage = ({load, user}: ListsPageProps) => {
                                onConfirm={() => confirmDelete(deleting)} onCancel={() => setDeleting(null)}>
                     <p className="mb-2"><strong className="text-break">"{deleting.name}"</strong> will be deleted for good,
                         including from the My Lists of anyone who saved it.</p>
-                    <p className="mb-0 small text-secondary">The recipes in it won't be deleted. This can't be undone.</p>
+                    <p className="mb-0 small text-body-secondary">The recipes in it won't be deleted. This can't be undone.</p>
                 </ConfirmDialog>
             )}
             {showNewList && <NewListForm onCreate={addList} onClose={() => setShowNewList(false)}/>}

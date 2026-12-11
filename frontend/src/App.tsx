@@ -13,6 +13,8 @@ import {getCurrentUser, signOut as apiSignOut, type CurrentUser} from "./api/aut
 import {fetchMyRecipes, fetchRecipes} from "./api/recipes.ts";
 import {fetchMyLists, fetchPublicLists} from "./api/lists.ts";
 import {SIGNED_OUT_EVENT} from "./api/client.ts";
+import {updateAccount} from "./api/account.ts";
+import {currentTheme, setTheme, type Theme} from "./theme.ts";
 
 function App() {
   // The signed-in user (null = signed out), shared by the side menu and the page guards.
@@ -22,9 +24,39 @@ function App() {
   const [checkingSignIn, setCheckingSignIn] = useState(true);
   const signedIn = user !== null;
 
+  // The light or dark theme (index.html applies the browser's saved one before the page draws)
+  const [theme, setThemeState] = useState<Theme>(currentTheme);
+
+  function applyTheme(newTheme: Theme) {
+    setTheme(newTheme);
+    setThemeState(newTheme);
+  }
+
+  // Signed in (on load, sign-in or an account change): use the theme saved with the account, if there is one,
+  // so it follows you to other browsers and devices
+  function acceptUser(newUser: CurrentUser | null) {
+    setUser(newUser);
+    if (newUser?.theme && newUser.theme !== currentTheme()) applyTheme(newUser.theme);
+  }
+
+  // The top bar's switch: change the theme right away and remember it in the browser; signed in, also save it
+  // with the account (if that fails, the theme still changes here)
+  function toggleTheme() {
+    const next: Theme = theme === "dark" ? "light" : "dark";
+    applyTheme(next);
+    if (user) updateAccount({theme: next}).then(setUser).catch(() => {});
+  }
+
+  // On load, ask the backend who is signed in, and use their account's theme if they saved one
   useEffect(() => {
     getCurrentUser()
-        .then(setUser)
+        .then(found => {
+          setUser(found);
+          if (found?.theme && found.theme !== currentTheme()) {
+            setTheme(found.theme);
+            setThemeState(found.theme);
+          }
+        })
         // Backend unreachable: carry on signed out
         .catch(() => setUser(null))
         .finally(() => setCheckingSignIn(false));
@@ -51,7 +83,8 @@ function App() {
 
   return (
     <BrowserRouter>
-        <Menu signedIn={signedIn} onSignIn={setUser} onSignOut={signOut} openList={openList}/>
+        <Menu signedIn={signedIn} onSignIn={acceptUser} onSignOut={signOut} openList={openList}
+              theme={theme} onToggleTheme={toggleTheme}/>
         {/* Signing out, either way, always ends on Home */}
         <GoHomeOnSignOut signedIn={signedIn}/>
         <Routes>
@@ -62,7 +95,7 @@ function App() {
                     recipes and the preview buttons only show while you're signed in) */}
                 <Route index element={<BackendRecipePage key={`discover-recipes-${user?.id ?? "signed-out"}`} load={fetchRecipes} emptyMessage="No recipes here yet." user={user}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
-                <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
+                <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={acceptUser}/>}</RequireSignIn>}/>
                 {/* My Lists and Discover Lists are the same page, filled from the backend with different lists
                     (like the two recipe pages); the keys give each its own search and page number */}
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}><ListsPage key="my-lists" load={fetchMyLists} user={user}/></RequireSignIn>}/>

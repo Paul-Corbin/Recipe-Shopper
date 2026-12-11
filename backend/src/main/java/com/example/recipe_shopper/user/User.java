@@ -44,6 +44,10 @@ public class User {
 			inverseJoinColumns = @JoinColumn(name = "list_id"))
 	private Set<RecipeList> savedLists = new HashSet<>();
 
+	/** The app's light or dark theme, chosen with the switch in the top bar; null until chosen (the app shows dark). */
+	@Column(length = 10)
+	private String theme;
+
 	@CreationTimestamp
 	@Column(nullable = false, updatable = false)
 	private Instant createdAt;
@@ -64,6 +68,9 @@ public class User {
 
 	public String getEmail() { return email; }
 	public void setEmail(String email) { this.email = email; }
+
+	public String getTheme() { return theme; }
+	public void setTheme(String theme) { this.theme = theme; }
 
 	public String getPasswordHash() { return passwordHash; }
 	public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }

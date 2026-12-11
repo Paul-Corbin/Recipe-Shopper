@@ -87,7 +87,7 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
     return (
         // Dimmed layer; a click on it (not on the panel) closes the preview
         <div className="signin" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
-            <div className="wrapper recipe-preview dark-panel" data-bs-theme="dark" role="dialog" aria-modal="true" aria-labelledby="recipe-preview-title">
+            <div className="wrapper recipe-preview" role="dialog" aria-modal="true" aria-labelledby="recipe-preview-title">
                 <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
 
                 {recipe.img
@@ -98,7 +98,7 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
                     <h2 id="recipe-preview-title" className="fw-bold fs-4 mb-2 text-break">{recipe.name}</h2>
 
                     {recipe.description && <p className="mb-2">{recipe.description}</p>}
-                    {details && <p className="preview-times small text-secondary mb-3">{details}</p>}
+                    {details && <p className="preview-times small text-body-secondary mb-3">{details}</p>}
 
                     {/* Red error text, only shown when a change fails */}
                     {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
@@ -138,7 +138,7 @@ const RecipePreview = ({recipe, user, onChange, onDelete, onClose}: RecipePrevie
                                   <i className={`bi ${recipe.inMyRecipes ? "bi-dash-circle" : "bi-plus-circle-fill"} me-2`}/>
                                   {recipe.inMyRecipes ? "Remove from My Recipes" : "Add to My Recipes"}
                               </button>
-                            : <p className="small text-secondary w-100 mb-1">Sign in to add this to My Recipes or your lists.</p>}
+                            : <p className="small text-body-secondary w-100 mb-1">Sign in to add this to My Recipes or your lists.</p>}
                         {user && (
                             <button type="button" className={`btn preview-button flex-grow-1${showLists ? "" : " outline"}`}
                                     aria-expanded={showLists} onClick={() => setShowLists(shown => !shown)}>

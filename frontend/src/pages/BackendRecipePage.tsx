@@ -70,7 +70,7 @@ const BackendRecipePage = ({load, emptyMessage, user, cornerButton}: BackendReci
                            cornerButton={cornerButton}/>
             {error && (
                 <div className="text-center">
-                    <button type="button" className="btn btn-outline-light btn-sm" onClick={reload}>Try again</button>
+                    <button type="button" className="btn btn-app-outline btn-sm" onClick={reload}>Try again</button>
                 </div>
             )}
             {previewed && <RecipePreview recipe={previewed} user={user} onChange={onPreviewChange}

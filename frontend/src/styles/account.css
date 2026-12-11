@@ -1,6 +1,6 @@
-/* Account page: on the app's dark background like the Lists and recipe pages, full height below the 36px top bar */
+/* Account page: on the app's background like the Lists and recipe pages, full height below the 36px top bar */
 .account-page {
-    color: #ffffff;
+    color: var(--app-text);
     min-height: calc(100vh - 36px);
 }
 
@@ -34,10 +34,10 @@
 
 /* "Password changed." check mark in the app's orange */
 .account .password-changed .bi {
-    color: #e69c64;
+    color: var(--app-accent-text);
 }
 
-/* Error under a text box: a lighter red than Bootstrap's, so it's easy to read on the dark background */
+/* Error under a text box, easy to read in both themes */
 .account .account-error {
-    color: #ff8a80;
+    color: var(--app-error);
 }

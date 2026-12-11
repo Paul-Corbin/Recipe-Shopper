@@ -38,7 +38,7 @@ const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPage
 
             {/* Search by recipe title, centered above the grid; with a corner button, narrow screens move it right (main.css).
                 The line under it runs the full width */}
-            <div className="border-bottom border-light border-opacity-25 pb-3 mb-3">
+            <div className="border-bottom border-app pb-3 mb-3">
                 <div className={`input-group recipe-search mx-auto${cornerButton ? " beside-corner-button" : ""}`}>
                     <span className="input-group-text"><i className="bi bi-search"/></span>
                     <input type="search" className="form-control" placeholder="Search recipes..." aria-label="Search recipes by title"
@@ -56,9 +56,9 @@ const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPage
             </div>
 
             {/* The grid (or the message), with the line under it */}
-            <div className="border-bottom border-light border-opacity-25 pb-3">
+            <div className="border-bottom border-app pb-3">
                 {message
-                    ? <p className="text-center text-white-50 mb-0">{message}</p>
+                    ? <p className="text-center text-body-secondary mb-0">{message}</p>
                     : <RecipeList recipes={recipes} onOpen={onOpen}/>}
             </div>
             <Pager page={page} pageCount={pageCount} onChange={onPageChange}/>

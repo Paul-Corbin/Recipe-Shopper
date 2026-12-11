@@ -1,0 +1,105 @@
+/* The app's two themes. Colors that differ between them are variables here; everything else uses the
+   variables. The theme is chosen with the switch in the top bar (src/theme.ts); orange stays the same in both. */
+:root,
+:root[data-theme="dark"] {
+    --app-bg: linear-gradient(to left, #333333, #3a3a3a);
+    --app-text: #ffffff;
+    /* Faint lines under headings and between rows */
+    --app-line: rgb(255 255 255 / 0.25);
+    /* Outlines of plain buttons (Private/Public, remove X, Try again) */
+    --app-outline: rgb(255 255 255 / 0.4);
+    /* Faint fills, e.g. the image drop box and page number boxes */
+    --app-faint: rgb(255 255 255 / 0.06);
+    --app-faint-hover: rgb(255 255 255 / 0.12);
+    --app-faint-text: rgb(255 255 255 / 0.6);
+    --app-dashed: rgb(255 255 255 / 0.35);
+    /* Pop-up panels (sign in, recipe preview, New List...) and See More cards */
+    --app-panel-bg: #2b2b2b;
+    --app-panel-border: rgb(255 255 255 / 0.15);
+    --app-panel-shadow: 0 12px 32px rgb(0 0 0 / 0.5);
+    /* Frame around recipe cards */
+    --app-card-frame: rgb(255 255 255 / 0.14);
+    /* Side menu */
+    --app-menu-bg: #333333;
+    --app-menu-hover: rgb(255 255 255 / 0.1);
+    /* "Signed in!" pop-up: light on the dark theme so it stands out */
+    --app-popup-bg: #ffffff;
+    --app-popup-text: #212529;
+    /* Orange as text (links, page numbers, "+ Add"): lighter on dark so it's easy to read */
+    --app-accent-text: #e69c64;
+    --app-accent-text-hover: #f0a77d;
+    /* Error text */
+    --app-error: #ff8a80;
+    --app-error-hover: #ffb3ab;
+    /* Circle behind the X on the recipe preview's picture */
+    --app-close-circle: rgb(0 0 0 / 0.55);
+}
+
+:root[data-theme="light"] {
+    --app-bg: linear-gradient(to left, #f1ece7, #faf8f6);
+    --app-text: #212529;
+    --app-line: rgb(0 0 0 / 0.15);
+    --app-outline: rgb(0 0 0 / 0.25);
+    --app-faint: rgb(0 0 0 / 0.03);
+    --app-faint-hover: rgb(0 0 0 / 0.07);
+    --app-faint-text: rgb(0 0 0 / 0.5);
+    --app-dashed: rgb(0 0 0 / 0.25);
+    --app-panel-bg: #ffffff;
+    --app-panel-border: rgb(0 0 0 / 0.1);
+    --app-panel-shadow: 0 12px 32px rgb(0 0 0 / 0.2);
+    --app-card-frame: rgb(0 0 0 / 0.06);
+    --app-menu-bg: #ffffff;
+    --app-menu-hover: rgb(227 124 73 / 0.1);
+    /* Dark on the light theme so it stands out */
+    --app-popup-bg: #333333;
+    --app-popup-text: #ffffff;
+    /* Darker orange on light, so small orange text is easy to read */
+    --app-accent-text: #c9632f;
+    --app-accent-text-hover: #a94f20;
+    --app-error: #c62828;
+    --app-error-hover: #e53935;
+    --app-close-circle: rgb(255 255 255 / 0.85);
+}
+
+/* Bootstrap's own body text color follows the app's (text-body) */
+:root[data-theme="dark"] {
+    --bs-body-color: #ffffff;
+    --bs-body-color-rgb: 255, 255, 255;
+}
+:root[data-theme="light"] {
+    --bs-body-color: #212529;
+    --bs-body-color-rgb: 33, 37, 41;
+}
+
+/* Faint line color for border-bottom (in place of Bootstrap's border-light border-opacity-25) */
+.border-app {
+    border-color: var(--app-line) !important;
+}
+
+/* Orange text link, e.g. "Back to Discover Recipes" */
+.link-app {
+    color: var(--app-accent-text);
+}
+.link-app:hover {
+    color: var(--app-accent-text-hover);
+}
+
+/* Plain outlined button that suits both themes, e.g. Try again and Cancel */
+.btn-app-outline {
+    color: var(--app-text);
+    border: 1px solid var(--app-outline);
+}
+.btn-app-outline:hover,
+.btn-app-outline:focus-visible {
+    color: var(--app-text);
+    border-color: #e69c64;
+    background-color: rgb(227 124 73 / 0.15);
+}
+
+/* Text boxes, menus and checkboxes glow orange when clicked into, instead of Bootstrap's blue */
+.form-control:focus,
+.form-select:focus,
+.form-check-input:focus {
+    border-color: #e69c64;
+    box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.3);
+}

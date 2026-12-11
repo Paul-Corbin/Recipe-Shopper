@@ -1,7 +1,7 @@
 /* Card frame; lifts slightly on hover */
 .recipe-thumb {
     background-color: #cda592;
-    border: 5px solid rgb(255 255 255 / 0.14);
+    border: 5px solid var(--app-card-frame);
     border-radius: 12px;
     overflow: hidden;
     display: flex;
@@ -65,15 +65,15 @@
     font-size: 48px;
 }
 
-/* "See More" card at the end of a list row: a dark card with the same faint frame as the recipe cards,
+/* "See More" card at the end of a list row: a panel-colored card with the same faint frame as the recipe cards,
    white text and a solid orange arrow. On hover the frame warms to orange, the arrow slides right and
    the text turns orange */
 .recipe-thumb.see-more {
-    background-color: #2b2b2b;
+    background-color: var(--app-panel-bg);
     align-items: center;
     justify-content: center;
     gap: 8px;
-    color: #ffffff;
+    color: var(--app-text);
     font-weight: bold;
     font-size: 1.05rem;
 }
@@ -95,5 +95,5 @@
 }
 .recipe-thumb.see-more:hover span,
 .recipe-thumb.see-more:focus-visible span {
-    color: #e69c64;
+    color: var(--app-accent-text);
 }

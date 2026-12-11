@@ -19,13 +19,13 @@ const ListSection = ({id, recipes, onOpen, ...buttonProps}: ListSectionProps) =>
     const navigate = useNavigate();
 
     return (
-        <section className="mb-4 pb-3 border-bottom border-light border-opacity-25">
-            <div className="d-flex align-items-center gap-3 border-bottom border-light border-opacity-25 pb-2 mb-3">
+        <section className="mb-4 pb-3 border-bottom border-app">
+            <div className="d-flex align-items-center gap-3 border-bottom border-app pb-2 mb-3">
                 <ListActionButton {...buttonProps}/>
-                <h2 className="fw-bold text-white mb-0 text-truncate">{buttonProps.title}</h2>
+                <h2 className="fw-bold text-body mb-0 text-truncate">{buttonProps.title}</h2>
             </div>
             {recipes.length === 0
-                ? <p className="text-white-50 mb-0">No recipes in this list yet.</p>
+                ? <p className="text-body-secondary mb-0">No recipes in this list yet.</p>
                 : <RecipeRow recipes={recipes} onOpen={onOpen} onSeeMore={() => navigate(`/lists/${id}`)}/>}
         </section>
     )

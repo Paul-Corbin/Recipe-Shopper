@@ -64,14 +64,17 @@ public final class AuthRequests {
 			@Pattern(regexp = ".*\\S.*", message = EMAIL_INVALID)
 			@Email(message = EMAIL_INVALID)
 			@Size(max = 255, message = EMAIL_TOO_LONG)
-			String email) {
+			String email,
+			@Pattern(regexp = "light|dark", message = "The theme must be light or dark...")
+			String theme) {
 	}
 
 	/** The signed-in user, as the frontend sees it. */
-	public record CurrentUser(Long id, String username, String email) {
+	/** The signed-in user; theme is "light" or "dark", or null if they haven't chosen one. */
+	public record CurrentUser(Long id, String username, String email, String theme) {
 
 		public static CurrentUser of(com.example.recipe_shopper.user.User user) {
-			return new CurrentUser(user.getId(), user.getUsername(), user.getEmail());
+			return new CurrentUser(user.getId(), user.getUsername(), user.getEmail(), user.getTheme());
 		}
 	}
 }

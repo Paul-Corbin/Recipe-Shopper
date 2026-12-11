@@ -1,7 +1,7 @@
-/* A recipe's own page (View Recipe): on the app's dark background like the other pages */
+/* A recipe's own page (View Recipe): on the app's background like the other pages */
 .recipe-view {
     max-width: 760px;
-    color: #ffffff;
+    color: var(--app-text);
 }
 
 /* Big picture across the top with rounded corners, or the cards' placeholder icon */
@@ -29,7 +29,7 @@
 /* Ingredients and Steps headings with the same light underline as the New Recipe page */
 .recipe-view .section-title {
     font-weight: bold;
-    border-bottom: 1px solid rgb(255 255 255 / 0.25);
+    border-bottom: 1px solid var(--app-line);
     padding-bottom: 6px;
     margin-bottom: 12px;
 }

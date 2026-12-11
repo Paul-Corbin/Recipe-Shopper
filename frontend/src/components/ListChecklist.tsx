@@ -45,9 +45,9 @@ const ListChecklist = ({recipeId, onChange}: ListChecklistProps) => {
             <p className="fw-bold small mb-2">Add to List</p>
             {error && <p className="text-danger small mb-2" role="alert">{error}</p>}
             {choices === null
-                ? !error && <p className="small text-secondary mb-0">Loading your lists...</p>
+                ? !error && <p className="small text-body-secondary mb-0">Loading your lists...</p>
                 : choices.length === 0
-                ? <p className="small text-secondary mb-0">
+                ? <p className="small text-body-secondary mb-0">
                       You don't have any lists yet. Make one with New List on <Link to="/lists">My Lists</Link>.
                   </p>
                 : <ul className="list-unstyled mb-0">
@@ -59,7 +59,7 @@ const ListChecklist = ({recipeId, onChange}: ListChecklistProps) => {
                               <label htmlFor={`list-choice-${choice.id}`} className="form-check-label text-break">
                                   {choice.isFavorites && <i className="bi bi-star-fill me-1" aria-label="Favorites"/>}
                                   {choice.name}
-                                  {choice.isPrivate && <i className="bi bi-lock-fill ms-1 text-secondary" aria-label="Private"/>}
+                                  {choice.isPrivate && <i className="bi bi-lock-fill ms-1 text-body-secondary" aria-label="Private"/>}
                               </label>
                           </li>
                       ))}

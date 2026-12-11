@@ -199,24 +199,24 @@ const NewRecipe = () => {
                         {/* align-items-end keeps the boxes level when a label wraps to two lines */}
                         <div className="row g-2 align-items-end">
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-prep" className="form-label small text-white-50 mb-1">Prep time (mins)</label>
+                                <label htmlFor="recipe-prep" className="form-label small text-body-secondary mb-1">Prep time (mins)</label>
                                 <input id="recipe-prep" type="number" min="0" className="form-control"
                                        value={prepTime} onChange={e => setPrepTime(e.target.value)}/>
                             </div>
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-cook" className="form-label small text-white-50 mb-1">Cook time (mins)</label>
+                                <label htmlFor="recipe-cook" className="form-label small text-body-secondary mb-1">Cook time (mins)</label>
                                 <input id="recipe-cook" type="number" min="0" className="form-control"
                                        value={cookTime} onChange={e => setCookTime(e.target.value)}/>
                             </div>
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-servings" className="form-label small text-white-50 mb-1">Servings</label>
+                                <label htmlFor="recipe-servings" className="form-label small text-body-secondary mb-1">Servings</label>
                                 <input id="recipe-servings" type="number" min="1" className="form-control"
                                        value={servings} onChange={e => setServings(e.target.value)}/>
                             </div>
                             {/* Private recipes are only for you; public ones show on Home for everyone.
                                 Can be changed later from the recipe's preview */}
                             <div className="col-6 col-sm-3">
-                                <label htmlFor="recipe-visibility" className="form-label small text-white-50 mb-1">Visibility</label>
+                                <label htmlFor="recipe-visibility" className="form-label small text-body-secondary mb-1">Visibility</label>
                                 <select id="recipe-visibility" className="form-select"
                                         value={visibility} onChange={e => setVisibility(e.target.value as "private" | "public")}>
                                     <option value="private">Private</option>

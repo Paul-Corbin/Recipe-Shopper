@@ -43,7 +43,7 @@ public class AccountController {
 				.orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "Please sign in again..."));
 	}
 
-	/** Changes the username and/or email; returns the updated user. */
+	/** Changes the username, email and/or light or dark theme; returns the updated user. */
 	@PatchMapping
 	@Transactional
 	public CurrentUser update(@AuthenticationPrincipal UserPrincipal principal,
@@ -65,6 +65,9 @@ public class AccountController {
 				throw new ApiException(HttpStatus.CONFLICT, "That email already has an account...");
 			}
 			user.setEmail(email);
+		}
+		if (body.theme() != null) {
+			user.setTheme(body.theme());
 		}
 
 		try {

@@ -53,7 +53,7 @@ const ConfirmDialog = ({title, children, confirmLabel, busyLabel, onConfirm, onC
                     <button type="button" className="btn btn-danger fw-bold w-100" disabled={busy} onClick={confirm}>
                         <i className="bi bi-trash3 me-2"/>{busy ? busyLabel : confirmLabel}
                     </button>
-                    <button type="button" className="btn btn-outline-secondary w-100" disabled={busy} autoFocus onClick={onCancel}>
+                    <button type="button" className="btn btn-app-outline w-100" disabled={busy} autoFocus onClick={onCancel}>
                         Cancel
                     </button>
                 </div>

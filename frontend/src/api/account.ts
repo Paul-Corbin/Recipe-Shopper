@@ -1,8 +1,9 @@
 import {apiRequest} from './client.ts'
 import type {CurrentUser} from './auth.ts'
+import type {Theme} from '../theme.ts'
 
-// Changes the signed-in user's username and/or email (a field left out stays as it is); returns the updated user
-export function updateAccount(changes: {username?: string, email?: string}): Promise<CurrentUser> {
+// Changes the signed-in user's username, email and/or theme (a field left out stays as it is); returns the updated user
+export function updateAccount(changes: {username?: string, email?: string, theme?: Theme}): Promise<CurrentUser> {
     return apiRequest<CurrentUser>("/account", {method: "PATCH", body: changes});
 }
 

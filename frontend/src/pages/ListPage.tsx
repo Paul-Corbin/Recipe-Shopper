@@ -51,13 +51,13 @@ const ListPage = ({user, onListLoaded}: ListPageProps) => {
 
     // Still loading this list (an answer for another list doesn't count)
     if (!result || result.id !== listId) {
-        return <main className="container-fluid py-3"><p className="text-center text-white-50">Loading list...</p></main>;
+        return <main className="container-fluid py-3"><p className="text-center text-body-secondary">Loading list...</p></main>;
     }
     if ("error" in result) {
         return (
             <main className="container-fluid py-3 text-center">
-                <p className="text-white-50">{result.error === "That list doesn't exist..." ? "List not found." : result.error}</p>
-                <Link to="/discover-lists" className="link-light">Back to Discover Lists</Link>
+                <p className="text-body-secondary">{result.error === "That list doesn't exist..." ? "List not found." : result.error}</p>
+                <Link to="/discover-lists" className="link-app">Back to Discover Lists</Link>
             </main>
         );
     }
@@ -100,7 +100,7 @@ const ListPage = ({user, onListLoaded}: ListPageProps) => {
                                onConfirm={confirmDelete} onCancel={() => setConfirmingDelete(false)}>
                     <p className="mb-2"><strong className="text-break">"{list.name}"</strong> will be deleted for good,
                         including from the My Lists of anyone who saved it.</p>
-                    <p className="mb-0 small text-secondary">The recipes in it won't be deleted. This can't be undone.</p>
+                    <p className="mb-0 small text-body-secondary">The recipes in it won't be deleted. This can't be undone.</p>
                 </ConfirmDialog>
             )}
         </>

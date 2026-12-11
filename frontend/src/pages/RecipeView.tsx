@@ -33,13 +33,13 @@ const RecipeView = () => {
 
     // Still loading this id (an answer for another id doesn't count)
     if (!result || result.id !== recipeId) {
-        return <main className="container py-4"><p className="text-center text-white-50">Loading recipe...</p></main>;
+        return <main className="container py-4"><p className="text-center text-body-secondary">Loading recipe...</p></main>;
     }
     if ("error" in result) {
         return (
             <main className="container py-4 text-center">
-                <p className="text-white-50">{result.error === "That recipe doesn't exist..." ? "Recipe not found." : result.error}</p>
-                <Link to="/" className="link-light">Back to Discover Recipes</Link>
+                <p className="text-body-secondary">{result.error === "That recipe doesn't exist..." ? "Recipe not found." : result.error}</p>
+                <Link to="/" className="link-app">Back to Discover Recipes</Link>
             </main>
         );
     }
@@ -50,7 +50,7 @@ const RecipeView = () => {
     const steps = recipe.steps ?? [];
 
     return (
-        // On the app's dark background like the other pages (recipe-view.css)
+        // On the app's background (light or dark theme) like the other pages (recipe-view.css)
         <main className="container py-4">
             <article className="recipe-view mx-auto">
                 {recipe.img
@@ -62,17 +62,17 @@ const RecipeView = () => {
                         {recipe.name}
                     </h1>
                     {recipe.description && <p>{recipe.description}</p>}
-                    {details && <p className="view-times small text-white-50">{details}</p>}
+                    {details && <p className="view-times small text-body-secondary">{details}</p>}
 
                     <h2 className="fs-5 section-title mt-4">Ingredients</h2>
                     {ingredients.length
                         ? <ul>{ingredients.map((ingredient, i) => <li key={i}>{ingredientText(ingredient)}</li>)}</ul>
-                        : <p className="text-white-50">No ingredients listed.</p>}
+                        : <p className="text-body-secondary">No ingredients listed.</p>}
 
                     <h2 className="fs-5 section-title mt-4">Steps</h2>
                     {steps.length
                         ? <ol>{steps.map((step, i) => <li key={i} className="mb-2">{step}</li>)}</ol>
-                        : <p className="text-white-50">No steps listed.</p>}
+                        : <p className="text-body-secondary">No steps listed.</p>}
                 </div>
             </article>
         </main>

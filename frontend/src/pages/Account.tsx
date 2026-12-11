@@ -59,10 +59,10 @@ function AccountRow({label, value, inputType = "text", validate, onSave}: Accoun
     }
 
     return (
-        <form className="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom border-light border-opacity-25"
+        <form className="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom border-app"
               onSubmit={onSubmit} noValidate>
             <div className="flex-grow-1 text-truncate">
-                <label htmlFor={inputId} className="small text-white-50 d-block">{label}</label>
+                <label htmlFor={inputId} className="small text-body-secondary d-block">{label}</label>
                 {editing
                     ? <input id={inputId} type={inputType} className="form-control" autoFocus
                              value={draft} onChange={e => { setDraft(e.target.value); setError(""); }}
@@ -121,10 +121,10 @@ const Account = ({user, onUserChange}: AccountProps) => {
     }
 
     return (
-        // On the app's dark background like the other pages; the details sit a little above the middle (see account.css)
+        // On the app's background (light or dark theme) like the other pages; the details sit a little above the middle (see account.css)
         <main className="account-page d-flex flex-column py-5 px-3">
             <div className="account w-100 mx-auto">
-                <h2 className="fw-bold text-center text-white border-bottom border-light border-opacity-25 pb-2 mb-0">Update Account</h2>
+                <h2 className="fw-bold text-center text-body border-bottom border-app pb-2 mb-0">Update Account</h2>
 
                 <AccountRow label="Username" value={user.username} onSave={saveUsername}/>
                 <AccountRow label="Email" value={user.email} inputType="email" validate={checkEmail} onSave={saveEmail}/>

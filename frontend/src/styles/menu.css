@@ -30,8 +30,8 @@
 /* Side menu panel */
 .side-menu {
     --bs-offcanvas-width: 260px;
-    background-color: #333333;
-    color: #ffffff;
+    background-color: var(--app-menu-bg);
+    color: var(--app-text);
 }
 .side-menu .offcanvas-header {
     background-image: linear-gradient(to right, #e37c49, #e69c64);
@@ -43,7 +43,7 @@
 
 /* Side menu links */
 .side-menu .nav-link {
-    color: #ffffff;
+    color: var(--app-text);
     font-size: 1.1rem;
     padding: 12px 8px;
     border-radius: 8px;
@@ -51,22 +51,22 @@
     border: none;
 }
 .side-menu .nav-link:hover {
-    background-color: rgb(255 255 255 / 0.1);
-    color: #e69c64;
+    background-color: var(--app-menu-hover);
+    color: var(--app-accent-text);
 }
 .side-menu .nav-link i {
     font-size: 1.4rem;
 }
 
-/* Small white pop-up ("Signed in!", "Signed out!") in the middle of the screen; fades in */
+/* Small pop-up ("Signed in!", "Signed out!") in the middle of the screen, in the opposite shade to the theme; fades in */
 .success-popup {
     position: fixed;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
     z-index: 1060;
-    background-color: #ffffff;
-    color: #212529;
+    background-color: var(--app-popup-bg);
+    color: var(--app-popup-text);
     font-weight: bold;
     padding: 10px 20px;
     border-radius: 12px;
@@ -79,4 +79,19 @@
 @keyframes success-popup-in {
     from { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
     to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* Light/dark switch at the right of the top bar: a white icon like the hamburger, in a faint circle on hover */
+.menu .theme-toggle {
+    color: #ffffff;
+    font-size: 1.15rem;
+    line-height: 1;
+    padding: 4px 6px;
+    border: none;
+    border-radius: 50%;
+}
+.menu .theme-toggle:hover,
+.menu .theme-toggle:focus-visible {
+    color: #ffffff;
+    background-color: rgb(255 255 255 / 0.2);
 }

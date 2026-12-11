@@ -1,10 +1,13 @@
 import {ApiError, apiRequest} from './client.ts'
+import type {Theme} from '../theme.ts'
 
 // The signed-in user (AuthRequests.CurrentUser in the backend)
 export interface CurrentUser {
     id: number;
     username: string;
     email: string;
+    // Their light or dark theme, saved with the account; null until they first use the switch
+    theme: Theme | null;
 }
 
 // Who is signed in, or null if nobody is (the session or "Keep me signed in" cookie decides)
