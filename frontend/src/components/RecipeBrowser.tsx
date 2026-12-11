@@ -20,12 +20,14 @@ type RecipeBrowserProps = {
     // Optional sort menu beside the search box; left out, there's none
     sort?: RecipeSort;
     onSortChange?: (sort: RecipeSort) => void;
+    // Click on a recipe card; left out, clicking does nothing
+    onOpen?: (recipe: Recipe) => void;
 };
 
 // The look of a recipe page: title search box (with an optional sort menu), recipe grid (or a message)
 // and page buttons. RecipePage fills it from recipes it's given; BackendRecipePage fills it from the backend.
 const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPageChange, message, cornerButton,
-                           sort, onSortChange}: RecipeBrowserProps) => {
+                           sort, onSortChange, onOpen}: RecipeBrowserProps) => {
     return (
         // Full-width Bootstrap container with vertical padding; position-relative lets a corner button sit in the top left
         <main className="container-fluid py-3 position-relative">
@@ -51,7 +53,7 @@ const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPage
 
             {message
                 ? <p className="text-center text-white-50">{message}</p>
-                : <RecipeList recipes={recipes}/>}
+                : <RecipeList recipes={recipes} onOpen={onOpen}/>}
             <Pager page={page} pageCount={pageCount} onChange={onPageChange}/>
         </main>
     )

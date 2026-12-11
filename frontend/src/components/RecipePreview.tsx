@@ -1,0 +1,107 @@
+import {useEffect, useState} from 'react'
+import {useNavigate} from 'react-router-dom'
+import type {Recipe} from './Recipe.ts'
+import type {CurrentUser} from '../api/auth.ts'
+import {addToMyRecipes, removeFromMyRecipes, setRecipePrivate} from '../api/recipes.ts'
+import ListActionButton from './ListActionButton.tsx'
+import '../styles/signin.css'
+import '../styles/recipe-preview.css'
+
+type RecipePreviewProps = {
+    recipe: Recipe;
+    // The signed-in user (null = signed out): decides which buttons show
+    user: CurrentUser | null;
+    // Called with the recipe after a change is saved (My Recipes or Public/Private)
+    onChange: (recipe: Recipe) => void;
+    onClose: () => void;
+};
+
+// Large preview of a recipe over a dimmed page (like the sign-in panel): picture, name, description and times,
+// with Add to (or Remove from) My Recipes, View Recipe, and Public/Private when it's your own recipe.
+// Closes with the X, Escape, or a click on the dimmed area.
+const RecipePreview = ({recipe, user, onChange, onClose}: RecipePreviewProps) => {
+    const navigate = useNavigate();
+    // True while the backend is saving, so buttons can't be pressed twice
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState("");
+    const isOwn = user !== null && recipe.userId === String(user.id);
+
+    // Escape closes the preview
+    useEffect(() => {
+        function onKeyDown(e: KeyboardEvent) {
+            if (e.key === "Escape") onClose();
+        }
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+    }, [onClose]);
+
+    // Runs one change with the backend; its message shows in red if it fails
+    async function save(change: () => Promise<Recipe>) {
+        setSaving(true);
+        setError("");
+        try {
+            onChange(await change());
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Couldn't save that. Please try again...");
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    function toggleMyRecipes() {
+        return save(async () => {
+            if (recipe.inMyRecipes) await removeFromMyRecipes(recipe.id);
+            else await addToMyRecipes(recipe.id);
+            return {...recipe, inMyRecipes: !recipe.inMyRecipes};
+        });
+    }
+
+    function togglePrivate() {
+        if (saving) return;
+        return save(() => setRecipePrivate(recipe.id, !recipe.isPrivate));
+    }
+
+    const details = [recipe.footer, recipe.servings != null ? `Serves ${recipe.servings}.` : ""].filter(Boolean).join("\n");
+
+    return (
+        // Dimmed layer; a click on it (not on the panel) closes the preview
+        <div className="signin" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+            <div className="wrapper recipe-preview" role="dialog" aria-modal="true" aria-labelledby="recipe-preview-title">
+                <button type="button" className="btn-close close-button" aria-label="Close" onClick={onClose}/>
+
+                {recipe.img
+                    ? <img src={recipe.img} alt={recipe.name} className="preview-image"/>
+                    : <div className="preview-image no-image"><i className="bi bi-egg-fried"/></div>}
+
+                <div className="preview-body">
+                    {/* Name, with Public/Private beside it on your own recipes */}
+                    <div className="d-flex align-items-start justify-content-between gap-2 mb-2">
+                        <h2 id="recipe-preview-title" className="fw-bold fs-4 mb-0 text-break">{recipe.name}</h2>
+                        {isOwn && <ListActionButton title={recipe.name} isPrivate={recipe.isPrivate} onTogglePrivate={togglePrivate}/>}
+                    </div>
+
+                    {recipe.description && <p className="mb-2">{recipe.description}</p>}
+                    {details && <p className="preview-times small text-secondary mb-3">{details}</p>}
+
+                    {/* Red error text, only shown when a change fails */}
+                    {error && <p className="text-danger small mb-3" role="alert">{error}</p>}
+
+                    <div className="d-flex flex-wrap gap-2">
+                        {user
+                            ? <button type="button" className={`btn preview-button flex-grow-1${recipe.inMyRecipes ? " outline" : ""}`}
+                                      disabled={saving} onClick={toggleMyRecipes}>
+                                  <i className={`bi ${recipe.inMyRecipes ? "bi-dash-circle" : "bi-plus-circle-fill"} me-2`}/>
+                                  {recipe.inMyRecipes ? "Remove from My Recipes" : "Add to My Recipes"}
+                              </button>
+                            : <p className="small text-secondary w-100 mb-1">Sign in to add this to My Recipes.</p>}
+                        <button type="button" className="btn preview-button outline flex-grow-1"
+                                onClick={() => navigate(`/recipes/${recipe.id}`)}>
+                            <i className="bi bi-book me-2"/>View Recipe
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    )
+}
+export default RecipePreview;

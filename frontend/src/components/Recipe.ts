@@ -20,4 +20,8 @@ export interface Recipe {
     servings?: number | null;
     ingredients?: RecipeIngredient[];
     steps?: string[];
+    // From the backend: private recipes only show to their owner
+    isPrivate?: boolean;
+    // From the backend, when signed in: whether it's in the signed-in user's My Recipes
+    inMyRecipes?: boolean;
 }

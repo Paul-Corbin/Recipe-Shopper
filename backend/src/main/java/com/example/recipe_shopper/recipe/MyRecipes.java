@@ -1,5 +1,8 @@
 package com.example.recipe_shopper.recipe;
 
+import java.util.Collection;
+import java.util.Set;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -42,10 +45,20 @@ public class MyRecipes {
 		return recipes.findInHiddenList(userId, ListKind.MY_RECIPES, search, pageable);
 	}
 
-	/** Adds a recipe (theirs or anyone's); adding one that's already there changes nothing. */
+	/** Which of these recipes are in the user's My Recipes. */
+	@Transactional(readOnly = true)
+	public Set<Long> containing(Long userId, Collection<Long> recipeIds) {
+		return recipeIds.isEmpty() ? Set.of() : recipes.findIdsInHiddenList(userId, ListKind.MY_RECIPES, recipeIds);
+	}
+
+	/**
+	 * Adds a recipe (theirs or anyone's public one); adding one that's already there
+	 * changes nothing. Someone else's private recipe answers 404, as if it didn't exist.
+	 */
 	@Transactional
 	public void add(Long userId, Long recipeId) {
 		Recipe recipe = recipes.findById(recipeId)
+				.filter(found -> found.isVisibleTo(userId))
 				.orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That recipe doesn't exist..."));
 		listFor(userId).getRecipes().add(recipe);
 	}

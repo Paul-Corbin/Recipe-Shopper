@@ -50,6 +50,7 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.GET, "/api/auth/csrf").permitAll()
 						// Discover Recipes is open to everyone; My Recipes needs a signed-in user
 						.requestMatchers("/api/recipes/mine", "/api/recipes/mine/**").authenticated()
+						// Reading recipes is open to everyone (private ones only show to their owner)
 						.requestMatchers(HttpMethod.GET, "/api/recipes", "/api/recipes/**").permitAll()
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())

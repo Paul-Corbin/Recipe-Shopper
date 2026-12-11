@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -54,6 +55,11 @@ public class Recipe {
 
 	private Integer servings;
 
+	/** Private recipes are only for their owner; everyone else can't see them anywhere. New recipes are public. */
+	@ColumnDefault("false")
+	@Column(name = "is_private", nullable = false)
+	private boolean privateRecipe;
+
 	@ElementCollection
 	@CollectionTable(name = "recipe_ingredients", joinColumns = @JoinColumn(name = "recipe_id"))
 	@OrderColumn(name = "position")
@@ -102,6 +108,14 @@ public class Recipe {
 
 	public Integer getServings() { return servings; }
 	public void setServings(Integer servings) { this.servings = servings; }
+
+	public boolean isPrivate() { return privateRecipe; }
+	public void setPrivate(boolean privateRecipe) { this.privateRecipe = privateRecipe; }
+
+	/** Whether this user (null = signed out) may see it: it's public, or it's theirs. */
+	public boolean isVisibleTo(Long userId) {
+		return !privateRecipe || owner.getId().equals(userId);
+	}
 
 	public List<Ingredient> getIngredients() { return ingredients; }
 

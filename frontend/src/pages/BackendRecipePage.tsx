@@ -1,5 +1,7 @@
 import {useEffect, useState} from 'react'
 import RecipeBrowser from '../components/RecipeBrowser.tsx'
+import RecipePreview from '../components/RecipePreview.tsx'
+import type {CurrentUser} from '../api/auth.ts'
 import type {Page, RecipeLoader, RecipeSort} from '../api/recipes.ts'
 import type {Recipe} from '../components/Recipe.ts'
 
@@ -19,19 +21,23 @@ type BackendRecipePageProps = {
     load: RecipeLoader;
     // Shown when there are no recipes at all (no search)
     emptyMessage: string;
+    // The signed-in user (null = signed out), for the preview's buttons
+    user: CurrentUser | null;
 };
 
 // A recipe page filled from the backend, 18 at a time: Home and My Recipes.
-// Searching, sorting and paging all happen on the backend.
-const BackendRecipePage = ({load, emptyMessage}: BackendRecipePageProps) => {
+// Searching, sorting and paging all happen on the backend. Clicking a recipe opens its preview.
+const BackendRecipePage = ({load, emptyMessage, user}: BackendRecipePageProps) => {
     // What's typed in the search box, and the search actually sent (after typing stops)
     const [search, setSearch] = useState("");
     const [query, setQuery] = useState("");
     const [page, setPage] = useState(1);
     const [sort, setSort] = useState<RecipeSort>("newest");
     const [result, setResult] = useState<Result | null>(null);
-    // Bumped by "Try again" to ask for the same page again
+    // Bumped by "Try again", or after a change in the preview, to ask for the same page again
     const [attempt, setAttempt] = useState(0);
+    // The recipe whose preview is open (null = none)
+    const [previewed, setPreviewed] = useState<Recipe | null>(null);
 
     const requestKey = `${page}|${query}|${sort}|${attempt}`;
 
@@ -63,6 +69,13 @@ const BackendRecipePage = ({load, emptyMessage}: BackendRecipePageProps) => {
         setPage(1);
     }
 
+    // A change saved in the preview: show it there, and reload the page so the cards match
+    // (on My Recipes, a removed recipe leaves the grid; the preview stays open to add it back)
+    function onPreviewChange(recipe: Recipe) {
+        setPreviewed(recipe);
+        setAttempt(a => a + 1);
+    }
+
     // Switch page and jump back to the top
     function changePage(newPage: number) {
         setPage(newPage);
@@ -83,7 +96,7 @@ const BackendRecipePage = ({load, emptyMessage}: BackendRecipePageProps) => {
         <>
             <RecipeBrowser search={search} onSearchChange={setSearch} recipes={loaded?.items ?? []}
                            page={page} pageCount={loaded?.totalPages ?? 0} onPageChange={changePage}
-                           message={message} sort={sort} onSortChange={changeSort}/>
+                           message={message} sort={sort} onSortChange={changeSort} onOpen={setPreviewed}/>
             {failed && (
                 <div className="text-center">
                     <button type="button" className="btn btn-outline-light btn-sm" onClick={() => setAttempt(a => a + 1)}>
@@ -91,6 +104,8 @@ const BackendRecipePage = ({load, emptyMessage}: BackendRecipePageProps) => {
                     </button>
                 </div>
             )}
+            {previewed && <RecipePreview recipe={previewed} user={user} onChange={onPreviewChange}
+                                         onClose={() => setPreviewed(null)}/>}
         </>
     )
 }

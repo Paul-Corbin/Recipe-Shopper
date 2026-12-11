@@ -10,7 +10,7 @@ export interface Page<T> {
     totalPages: number;
 }
 
-// A recipe as the backend sends it for a card (RecipeSummary)
+// A recipe as the backend sends it for a card (RecipeSummary); inMyRecipes is null when signed out
 interface RecipeSummary {
     id: number;
     ownerId: number;
@@ -20,6 +20,15 @@ interface RecipeSummary {
     prepMinutes: number | null;
     cookMinutes: number | null;
     servings: number | null;
+    isPrivate: boolean;
+    inMyRecipes: boolean | null;
+}
+
+// A whole recipe (RecipeDetail): the summary plus ingredients and steps
+interface RecipeDetail {
+    summary: RecipeSummary;
+    ingredients: {amount: number | null, size: string | null, name: string, prep: string | null}[];
+    steps: string[];
 }
 
 // Card footer: one line per time that was filled in
@@ -42,6 +51,8 @@ function toRecipe(summary: RecipeSummary): Recipe {
         prepTime: summary.prepMinutes,
         cookTime: summary.cookMinutes,
         servings: summary.servings,
+        isPrivate: summary.isPrivate,
+        inMyRecipes: summary.inMyRecipes ?? undefined,
     };
 }
 
@@ -71,4 +82,20 @@ export function addToMyRecipes(recipeId: string): Promise<void> {
 
 export function removeFromMyRecipes(recipeId: string): Promise<void> {
     return apiRequest<void>(`/recipes/mine/${encodeURIComponent(recipeId)}`, {method: "DELETE"});
+}
+
+// One whole recipe, with ingredients and steps (its own page)
+export async function fetchRecipe(recipeId: string): Promise<Recipe> {
+    const detail = await apiRequest<RecipeDetail>(`/recipes/${encodeURIComponent(recipeId)}`);
+    return {
+        ...toRecipe(detail.summary),
+        ingredients: detail.ingredients.map(i => ({amount: i.amount, size: i.size ?? "", name: i.name, prep: i.prep ?? ""})),
+        steps: detail.steps,
+    };
+}
+
+// Public/Private on your own recipe; returns the updated recipe
+export async function setRecipePrivate(recipeId: string, isPrivate: boolean): Promise<Recipe> {
+    return toRecipe(await apiRequest<RecipeSummary>(`/recipes/${encodeURIComponent(recipeId)}`,
+        {method: "PATCH", body: {isPrivate}}));
 }

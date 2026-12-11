@@ -3,6 +3,7 @@ import {BrowserRouter, Navigate, Routes, Route} from 'react-router-dom';
 import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
 import BackendRecipePage from "./pages/BackendRecipePage";
+import RecipeView from "./pages/RecipeView";
 import Account from "./pages/Account";
 import ListsPage from "./pages/ListsPage";
 import ListPage from "./pages/ListPage";
@@ -101,15 +102,17 @@ function App() {
             <Route path = "/">
                 {/* Home: every recipe, 18 at a time from the backend. My Recipes (below) is the same page, filled
                     from the user's My Recipes instead; the keys give each its own search, sort and page number */}
-                <Route index element={<BackendRecipePage key="discover-recipes" load={fetchRecipes} emptyMessage="No recipes here yet."/>}/>
+                <Route index element={<BackendRecipePage key="discover-recipes" load={fetchRecipes} emptyMessage="No recipes here yet." user={user}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}>{listsPage("my-lists", myLists)}</RequireSignIn>}/>
-                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><BackendRecipePage key="my-recipes" load={fetchMyRecipes} emptyMessage="No recipes in My Recipes yet."/></RequireSignIn>}/>
+                <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><BackendRecipePage key="my-recipes" load={fetchMyRecipes} emptyMessage="No recipes in My Recipes yet." user={user}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
                 <Route path="discover-lists" element={listsPage("discover-lists", publicLists)}/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
                 <Route path="lists/:listId" element={<ListPage lists={openableLists} {...listActions}/>}/>
+                {/* A recipe's own page (View Recipe): open to everyone; private ones only to their owner */}
+                <Route path="recipes/:recipeId" element={<RecipeView/>}/>
                 <Route path="new-recipe" element={<RequireSignIn signedIn={signedIn}><NewRecipe onSave={addRecipe}/></RequireSignIn>}/>
                 {/* Unknown addresses go Home too */}
                 <Route path="*" element={<Navigate to="/" replace/>}/>
