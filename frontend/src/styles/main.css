@@ -5,12 +5,23 @@ body {
     padding-top: 36px;
 }
 
-/* Page buttons in the app's orange */
+/* Page buttons in the dark theme: faint boxes with light borders and orange numbers;
+   the current page is filled orange */
 .pager .pagination {
-    --bs-pagination-color: #e37c49;
-    --bs-pagination-hover-color: #e37c49;
+    --bs-pagination-bg: rgb(255 255 255 / 0.06);
+    --bs-pagination-border-color: rgb(255 255 255 / 0.25);
+    --bs-pagination-color: #e69c64;
+    --bs-pagination-hover-color: #f0a77d;
+    --bs-pagination-hover-bg: rgb(255 255 255 / 0.12);
+    --bs-pagination-hover-border-color: rgb(255 255 255 / 0.35);
+    --bs-pagination-focus-color: #f0a77d;
+    --bs-pagination-focus-bg: rgb(255 255 255 / 0.12);
+    --bs-pagination-active-color: #ffffff;
     --bs-pagination-active-bg: #e37c49;
     --bs-pagination-active-border-color: #e37c49;
+    --bs-pagination-disabled-color: rgb(255 255 255 / 0.35);
+    --bs-pagination-disabled-bg: transparent;
+    --bs-pagination-disabled-border-color: rgb(255 255 255 / 0.15);
     --bs-pagination-focus-box-shadow: 0 0 0 0.2rem rgb(227 124 73 / 0.4);
 }
 

@@ -48,7 +48,7 @@ const RecipeRow = ({recipes, onSeeMore, onOpen}: RecipeRowProps) => {
             {fitCount !== null && (
                 <div style={{flex: `0 0 ${SEE_MORE_WIDTH}px`}} className="align-self-center">
                     <button type="button" className="card recipe-thumb see-more w-100 py-4" onClick={onSeeMore}>
-                        <i className="bi bi-arrow-right-circle"/>
+                        <i className="bi bi-arrow-right-circle-fill"/>
                         <span>See More</span>
                     </button>
                 </div>
