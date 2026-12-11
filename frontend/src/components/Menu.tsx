@@ -3,6 +3,7 @@ import {Link, matchPath, useLocation, useNavigate} from "react-router-dom";
 import {Signin} from "./Signin.tsx";
 import {Signup} from "./Signup.tsx";
 import type {CurrentUser} from "../api/auth.ts";
+import {SIGNED_OUT_EVENT} from "../api/client.ts";
 
 type MenuItemProps = {
     icon: string;
@@ -69,6 +70,14 @@ const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
         return () => clearTimeout(timer);
     }, [popupMessage]);
 
+    // The backend said the session ended (App signs you out and GoHomeOnSignOut sends you Home): say why
+    useEffect(() => {
+        if (!signedIn) return;
+        const onSignedOut = () => setPopup({message: "You've been signed out. Please sign in again...", error: true});
+        window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+        return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    }, [signedIn]);
+
     // Sign-in/sign-up succeeded: close the panel, unlock the rest of the menu, and say so
     function signIn(user: CurrentUser) {
         onSignIn(user);
@@ -76,7 +85,7 @@ const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
         setPopup({message: "Signed in!"});
     }
 
-    // Sign out and go Home, since Account and Lists need a signed-in user, and say so
+    // Sign out and say so (GoHomeOnSignOut sends you Home)
     async function signOut() {
         try {
             await onSignOut();
@@ -84,7 +93,6 @@ const Menu = ({signedIn, onSignIn, onSignOut, openList}: MenuProps) => {
             setPopup({message: "Couldn't sign out. Please try again...", error: true});
             return;
         }
-        navigate("/");
         setPopup({message: "Signed out!"});
     }
 

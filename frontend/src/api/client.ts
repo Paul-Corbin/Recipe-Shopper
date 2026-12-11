@@ -28,6 +28,11 @@ async function csrfToken(): Promise<string | null> {
     return readCsrfCookie();
 }
 
+// Sent (on window) when the backend answers 401 to a request that needed a signed-in user: the session
+// ended (e.g. it expired), so the app should treat you as signed out. Sign-in and "who am I" don't count.
+export const SIGNED_OUT_EVENT = "recipe-shopper:signed-out";
+const SIGNED_OUT_MESSAGE = "You've been signed out. Please sign in again...";
+
 type RequestOptions = {
     method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
     // Sent as JSON, or as is when it's FormData (an upload with files)
@@ -66,6 +71,10 @@ export async function apiRequest<T>(path: string, {method = "GET", body}: Reques
         data = undefined;
     }
     if (!response.ok) {
+        if (response.status === 401 && !path.startsWith("/auth/")) {
+            window.dispatchEvent(new Event(SIGNED_OUT_EVENT));
+            throw new ApiError(401, SIGNED_OUT_MESSAGE);
+        }
         const message = typeof data?.message === "string" ? data.message : "Something went wrong. Please try again...";
         throw new ApiError(response.status, message);
     }

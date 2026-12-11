@@ -2,6 +2,7 @@ import {useEffect, useState} from 'react'
 import {BrowserRouter, Navigate, Routes, Route} from 'react-router-dom';
 import Menu from "./components/Menu.tsx"
 import RequireSignIn from "./components/RequireSignIn.tsx"
+import GoHomeOnSignOut from "./components/GoHomeOnSignOut.tsx"
 import BackendRecipePage from "./pages/BackendRecipePage";
 import RecipeView from "./pages/RecipeView";
 import Account from "./pages/Account";
@@ -11,6 +12,7 @@ import NewRecipe from "./pages/NewRecipe";
 import {getCurrentUser, signOut as apiSignOut, type CurrentUser} from "./api/auth.ts";
 import {fetchMyRecipes, fetchRecipes} from "./api/recipes.ts";
 import {fetchMyLists, fetchPublicLists} from "./api/lists.ts";
+import {SIGNED_OUT_EVENT} from "./api/client.ts";
 
 function App() {
   // The signed-in user (null = signed out), shared by the side menu and the page guards.
@@ -28,6 +30,14 @@ function App() {
         .finally(() => setCheckingSignIn(false));
   }, []);
 
+  // The backend said the session ended (e.g. it expired): carry on signed out, which also sends you Home
+  useEffect(() => {
+    const onSignedOut = () => setUser(null);
+    window.addEventListener(SIGNED_OUT_EVENT, onSignedOut);
+    return () => window.removeEventListener(SIGNED_OUT_EVENT, onSignedOut);
+  }, []);
+
+  // Sign out in the side menu (GoHomeOnSignOut then sends you Home)
   async function signOut() {
     await apiSignOut();
     setUser(null);
@@ -42,11 +52,15 @@ function App() {
   return (
     <BrowserRouter>
         <Menu signedIn={signedIn} onSignIn={setUser} onSignOut={signOut} openList={openList}/>
+        {/* Signing out, either way, always ends on Home */}
+        <GoHomeOnSignOut signedIn={signedIn}/>
         <Routes>
             <Route path = "/">
                 {/* Home: every recipe, 18 at a time from the backend. My Recipes (below) is the same page, filled
-                    from the user's My Recipes instead; the keys give each its own search, sort and page number */}
-                <Route index element={<BackendRecipePage key="discover-recipes" load={fetchRecipes} emptyMessage="No recipes here yet." user={user}/>}/>
+                    from the user's My Recipes instead; the keys give each its own search, sort and page number.
+                    Home's key also changes with who's signed in, so signing in or out loads it again (your private
+                    recipes and the preview buttons only show while you're signed in) */}
+                <Route index element={<BackendRecipePage key={`discover-recipes-${user?.id ?? "signed-out"}`} load={fetchRecipes} emptyMessage="No recipes here yet." user={user}/>}/>
                 {/* Pages below need a signed-in user, unless noted; signed out sends you to Home */}
                 <Route path="account" element={<RequireSignIn signedIn={signedIn}>{user && <Account user={user} onUserChange={setUser}/>}</RequireSignIn>}/>
                 {/* My Lists and Discover Lists are the same page, filled from the backend with different lists
@@ -54,7 +68,7 @@ function App() {
                 <Route path="lists" element={<RequireSignIn signedIn={signedIn}><ListsPage key="my-lists" load={fetchMyLists} user={user}/></RequireSignIn>}/>
                 <Route path="my-recipes" element={<RequireSignIn signedIn={signedIn}><BackendRecipePage key="my-recipes" load={fetchMyRecipes} emptyMessage="No recipes in My Recipes yet." user={user}/></RequireSignIn>}/>
                 {/* Discover Lists only shows public lists, so it's open to everyone, like Discover Recipes */}
-                <Route path="discover-lists" element={<ListsPage key="discover-lists" load={fetchPublicLists} user={user}/>}/>
+                <Route path="discover-lists" element={<ListsPage key={`discover-lists-${user?.id ?? "signed-out"}`} load={fetchPublicLists} user={user}/>}/>
                 {/* A list's own page: public lists are open to everyone; private ones say "List not found." when signed out */}
                 <Route path="lists/:listId" element={<ListPage user={user} onListLoaded={setOpenList}/>}/>
                 {/* A recipe's own page (View Recipe): open to everyone; private ones only to their owner */}
