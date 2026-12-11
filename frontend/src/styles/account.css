@@ -1,15 +1,11 @@
-/* White panel: 50px in from each side, full height below the 36px top bar */
+/* Account page: on the app's dark background like the Lists and recipe pages, full height below the 36px top bar */
 .account-page {
-    background: linear-gradient(rgb(255, 255, 255), rgb(230, 230, 230) 100%  );
-    color: #212529;
-    width: calc(100% - 100px);
-    max-width: calc(100% - 32px);
-    min-height: calc(100vh - 36px - 0px);
-    margin: auto;
+    color: #ffffff;
+    min-height: calc(100vh - 36px);
 }
 
 /* Empty space above and below the details in a 2:3 ratio, so they sit about 60% of the
-   way up the panel instead of in the exact middle */
+   way up the page instead of in the exact middle */
 .account-page::before {
     content: "";
     flex: 2;
@@ -19,7 +15,7 @@
     flex: 3;
 }
 
-/* Account details column, kept narrow and centered in the panel */
+/* Account details column, kept narrow and centered */
 .account {
     max-width: 420px;
 }
@@ -34,4 +30,14 @@
 .account .account-button:active {
     color: #ffffff;
     opacity: 0.9;
+}
+
+/* "Password changed." check mark in the app's orange */
+.account .password-changed .bi {
+    color: #e69c64;
+}
+
+/* Error under a text box: a lighter red than Bootstrap's, so it's easy to read on the dark background */
+.account .account-error {
+    color: #ff8a80;
 }

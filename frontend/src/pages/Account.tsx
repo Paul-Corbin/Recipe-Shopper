@@ -59,17 +59,17 @@ function AccountRow({label, value, inputType = "text", validate, onSave}: Accoun
     }
 
     return (
-        <form className="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom border-dark border-opacity-25"
+        <form className="d-flex align-items-center justify-content-between gap-3 py-3 border-bottom border-light border-opacity-25"
               onSubmit={onSubmit} noValidate>
             <div className="flex-grow-1 text-truncate">
-                <label htmlFor={inputId} className="small text-secondary d-block">{label}</label>
+                <label htmlFor={inputId} className="small text-white-50 d-block">{label}</label>
                 {editing
                     ? <input id={inputId} type={inputType} className="form-control" autoFocus
                              value={draft} onChange={e => { setDraft(e.target.value); setError(""); }}
                              onKeyDown={e => e.key === "Escape" && setEditing(false)}/>
                     : <div id={inputId} className="fs-5 text-truncate">{value}</div>}
                 {/* Red error text under the text box, only shown when Submit finds a problem */}
-                {editing && error && <p className="text-danger small text-wrap mt-1 mb-0" role="alert">{error}</p>}
+                {editing && error && <p className="account-error small text-wrap mt-1 mb-0" role="alert">{error}</p>}
             </div>
             {/* Separate keys make these two different buttons. Otherwise React reuses one button and
                 flips it to type="submit" mid-click, so the click that opened the text box also submits it. */}
@@ -121,10 +121,10 @@ const Account = ({user, onUserChange}: AccountProps) => {
     }
 
     return (
-        // White panel; the details sit a little above the middle (see account.css)
+        // On the app's dark background like the other pages; the details sit a little above the middle (see account.css)
         <main className="account-page d-flex flex-column py-5 px-3">
             <div className="account w-100 mx-auto">
-                <h2 className="fw-bold text-center border-bottom border-dark border-opacity-25 pb-2 mb-0">Update Account</h2>
+                <h2 className="fw-bold text-center text-white border-bottom border-light border-opacity-25 pb-2 mb-0">Update Account</h2>
 
                 <AccountRow label="Username" value={user.username} onSave={saveUsername}/>
                 <AccountRow label="Email" value={user.email} inputType="email" validate={checkEmail} onSave={saveEmail}/>
@@ -134,7 +134,7 @@ const Account = ({user, onUserChange}: AccountProps) => {
                         <i className="bi bi-key-fill me-2"/>Change Password
                     </button>
                     {passwordChanged && (
-                        <p className="small mt-2 mb-0" role="status">
+                        <p className="password-changed small mt-2 mb-0" role="status">
                             <i className="bi bi-check-circle-fill me-1"/>Password changed.
                         </p>
                     )}
