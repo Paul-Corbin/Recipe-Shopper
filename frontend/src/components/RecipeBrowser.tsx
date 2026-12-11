@@ -25,7 +25,8 @@ type RecipeBrowserProps = {
 };
 
 // The look of a recipe page: title search box (with an optional sort menu), recipe grid (or a message)
-// and page buttons. RecipePage fills it from recipes it's given; BackendRecipePage fills it from the backend.
+// and page buttons. A light line runs under the search box and under the grid, like the lines on the Lists pages.
+// BackendRecipePage fills it from the backend (Home, My Recipes and a list's own page).
 const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPageChange, message, cornerButton,
                            sort, onSortChange, onOpen}: RecipeBrowserProps) => {
     return (
@@ -35,25 +36,31 @@ const RecipeBrowser = ({search, onSearchChange, recipes, page, pageCount, onPage
                 floats without taking up space, like My Lists' New List button */}
             {cornerButton && <div className="position-absolute top-0 start-0 mt-3 corner-button">{cornerButton}</div>}
 
-            {/* Search by recipe title, centered above the grid; with a corner button, narrow screens move it right (main.css) */}
-            <div className={`input-group recipe-search mx-auto mb-3${cornerButton ? " beside-corner-button" : ""}`}>
-                <span className="input-group-text"><i className="bi bi-search"/></span>
-                <input type="search" className="form-control" placeholder="Search recipes..." aria-label="Search recipes by title"
-                       value={search} onChange={e => onSearchChange(e.target.value)}/>
-                {/* Sort by recipe age or by name */}
-                {sort && onSortChange && (
-                    <select className="form-select flex-grow-0 w-auto" aria-label="Sort recipes"
-                            value={sort} onChange={e => onSortChange(e.target.value as RecipeSort)}>
-                        <option value="newest">Newest</option>
-                        <option value="oldest">Oldest</option>
-                        <option value="name">A to Z</option>
-                    </select>
-                )}
+            {/* Search by recipe title, centered above the grid; with a corner button, narrow screens move it right (main.css).
+                The line under it runs the full width */}
+            <div className="border-bottom border-light border-opacity-25 pb-3 mb-3">
+                <div className={`input-group recipe-search mx-auto${cornerButton ? " beside-corner-button" : ""}`}>
+                    <span className="input-group-text"><i className="bi bi-search"/></span>
+                    <input type="search" className="form-control" placeholder="Search recipes..." aria-label="Search recipes by title"
+                           value={search} onChange={e => onSearchChange(e.target.value)}/>
+                    {/* Sort by recipe age or by name */}
+                    {sort && onSortChange && (
+                        <select className="form-select flex-grow-0 w-auto" aria-label="Sort recipes"
+                                value={sort} onChange={e => onSortChange(e.target.value as RecipeSort)}>
+                            <option value="newest">Newest</option>
+                            <option value="oldest">Oldest</option>
+                            <option value="name">A to Z</option>
+                        </select>
+                    )}
+                </div>
             </div>
 
-            {message
-                ? <p className="text-center text-white-50">{message}</p>
-                : <RecipeList recipes={recipes} onOpen={onOpen}/>}
+            {/* The grid (or the message), with the line under it */}
+            <div className="border-bottom border-light border-opacity-25 pb-3">
+                {message
+                    ? <p className="text-center text-white-50 mb-0">{message}</p>
+                    : <RecipeList recipes={recipes} onOpen={onOpen}/>}
+            </div>
             <Pager page={page} pageCount={pageCount} onChange={onPageChange}/>
         </main>
     )
