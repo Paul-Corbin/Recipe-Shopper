@@ -135,4 +135,69 @@ class AccountControllerTest {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.username").value("paulc"));
 	}
+
+	private static String changePassword(String current, String next) {
+		return "{\"currentPassword\":\"" + current + "\",\"newPassword\":\"" + next + "\"}";
+	}
+
+	@Test
+	void changePasswordThenSignInWithTheNewOne() throws Exception {
+		MockHttpSession session = signInPaul();
+		mvc.perform(RealCsrf.json(mvc, post("/api/account/password"), changePassword("password123", "brandnew456"))
+						.session(session))
+				.andExpect(status().isNoContent());
+
+		// Still signed in here
+		mvc.perform(get("/api/auth/me").session(session)).andExpect(status().isOk());
+		// The new password signs in; the old one doesn't
+		signIn("{\"username\":\"paul\",\"password\":\"brandnew456\"}");
+		mvc.perform(RealCsrf.json(mvc, post("/api/auth/login"), PAUL)).andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void wrongCurrentPasswordIs400() throws Exception {
+		mvc.perform(RealCsrf.json(mvc, post("/api/account/password"), changePassword("wrong", "brandnew456"))
+						.session(signInPaul()))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Your current password is incorrect..."));
+		// Unchanged
+		signIn(PAUL);
+	}
+
+	@Test
+	void newPasswordIsChecked() throws Exception {
+		MockHttpSession session = signInPaul();
+		mvc.perform(RealCsrf.json(mvc, post("/api/account/password"), changePassword("password123", "short"))
+						.session(session))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Passwords must be 8 to 72 characters..."));
+		mvc.perform(RealCsrf.json(mvc, post("/api/account/password"), changePassword("password123", "password123"))
+						.session(session))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.message").value("Your new password must be different..."));
+	}
+
+	@Test
+	void changePasswordNotSignedInIs401() throws Exception {
+		mvc.perform(RealCsrf.json(mvc, post("/api/account/password"), changePassword("password123", "brandnew456")))
+				.andExpect(status().isUnauthorized());
+	}
+
+	@Test
+	void oldKeepSignedInCookiesStopWorkingButThisBrowsersIsReissued() throws Exception {
+		Cookie otherBrowser = signIn("{\"username\":\"paul\",\"password\":\"password123\",\"keepSignedIn\":true}")
+				.getResponse().getCookie("remember-me");
+		MvcResult signedIn = signIn("{\"username\":\"paul\",\"password\":\"password123\",\"keepSignedIn\":true}");
+		MockHttpSession session = (MockHttpSession) signedIn.getRequest().getSession(false);
+
+		Cookie reissued = mvc.perform(RealCsrf.json(mvc, post("/api/account/password"),
+								changePassword("password123", "brandnew456"))
+						.session(session).cookie(signedIn.getResponse().getCookie("remember-me")))
+				.andExpect(status().isNoContent())
+				.andExpect(cookie().exists("remember-me"))
+				.andReturn().getResponse().getCookie("remember-me");
+
+		mvc.perform(get("/api/auth/me").cookie(reissued)).andExpect(status().isOk());
+		mvc.perform(get("/api/auth/me").cookie(otherBrowser)).andExpect(status().isUnauthorized());
+	}
 }

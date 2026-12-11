@@ -14,6 +14,8 @@ public final class AuthRequests {
 	static final String USERNAME_CHARACTERS = "Usernames can only use letters, numbers, dots, dashes and underscores...";
 	static final String EMAIL_INVALID = "Please enter a valid email...";
 	static final String EMAIL_TOO_LONG = "That email is too long...";
+	// BCrypt only uses the first 72 bytes of a password
+	static final String PASSWORD_SIZE = "Passwords must be 8 to 72 characters...";
 
 	private AuthRequests() {
 	}
@@ -39,9 +41,16 @@ public final class AuthRequests {
 			@Size(max = 255, message = EMAIL_TOO_LONG)
 			String email,
 			@NotBlank(message = "Please fill in all fields...")
-			// BCrypt only uses the first 72 bytes of a password
-			@Size(min = 8, max = 72, message = "Passwords must be 8 to 72 characters...")
+			@Size(min = 8, max = 72, message = PASSWORD_SIZE)
 			String password) {
+	}
+
+	/** Change Password: the current password, to prove it's really the user, and the new one. */
+	public record ChangePasswordRequest(
+			@NotBlank(message = "Please enter your current password...") String currentPassword,
+			@NotBlank(message = "Please enter a new password...")
+			@Size(min = 8, max = 72, message = PASSWORD_SIZE)
+			String newPassword) {
 	}
 
 	/**

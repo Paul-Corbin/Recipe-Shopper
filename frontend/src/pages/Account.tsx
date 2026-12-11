@@ -98,6 +98,18 @@ type AccountProps = {
 const Account = ({user, onUserChange}: AccountProps) => {
     // Change Password form starts hidden; opened by the Change Password button
     const [showChangePassword, setShowChangePassword] = useState(false);
+    // "Password changed." under the button after a change; cleared when the form opens again
+    const [passwordChanged, setPasswordChanged] = useState(false);
+
+    function openChangePassword() {
+        setPasswordChanged(false);
+        setShowChangePassword(true);
+    }
+
+    function onPasswordChanged() {
+        setShowChangePassword(false);
+        setPasswordChanged(true);
+    }
 
     // Each Submit saves one field with the backend; it checks the new value isn't taken
     async function saveUsername(username: string) {
@@ -118,13 +130,18 @@ const Account = ({user, onUserChange}: AccountProps) => {
                 <AccountRow label="Email" value={user.email} inputType="email" validate={checkEmail} onSave={saveEmail}/>
 
                 <div className="text-center mt-4">
-                    <button type="button" className="btn account-button" onClick={() => setShowChangePassword(true)}>
+                    <button type="button" className="btn account-button" onClick={openChangePassword}>
                         <i className="bi bi-key-fill me-2"/>Change Password
                     </button>
+                    {passwordChanged && (
+                        <p className="small mt-2 mb-0" role="status">
+                            <i className="bi bi-check-circle-fill me-1"/>Password changed.
+                        </p>
+                    )}
                 </div>
             </div>
 
-            {showChangePassword && <ChangePasswordForm onClose={() => setShowChangePassword(false)}/>}
+            {showChangePassword && <ChangePasswordForm onChanged={onPasswordChanged} onClose={() => setShowChangePassword(false)}/>}
         </main>
     )
 }
